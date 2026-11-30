@@ -282,6 +282,21 @@ if ( empty( $_REQUEST['save'] )
 		'values[program_config][moodle][MOODLE_PARENT_ROLE_ID]',
 		_( 'Moodle Parent Role ID' ),
 		'maxlength=2 size=2 min=0 placeholder=10'
+	) . '</td></tr>';
+
+	// @since 13.1 Add Moodle Course Format configuration option
+	$options = [
+		'weeks' => _( 'Weekly sections' ),
+		'topics' => _( 'Custom sections' ),
+		'singleactivity' => _( 'Single activity' ),
+	];
+
+	echo '<tr><td>' . SelectInput(
+		ProgramConfig( 'moodle', 'MOODLE_COURSE_FORMAT' ),
+		'values[program_config][moodle][MOODLE_COURSE_FORMAT]',
+		_( 'Moodle Course Format' ),
+		$options,
+		false
 	) . '</td></tr></table>';
 
 	PopTable( 'footer' );

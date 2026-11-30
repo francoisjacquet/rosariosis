@@ -343,6 +343,9 @@ function core_course_create_courses_object()
 	summary string  Optionnel //summary
 	summaryformat int  Défaut pour « 1 » //summary format (1 = HTML, 0 = MOODLE, 2 = PLAIN or 4 = MARKDOWN)
 	format string  Défaut pour « weeks » //course format: weeks, topics, social, site,..
+	  - topics: Custom sections (The course is divided into customisable sections.)
+	  - weeks: Weekly sections (The course is divided into sections corresponding to each week, beginning from the course start date.)
+	  - singleactivity: Single activity (The course displays only one activity on the course page. You can add more activities in the Additional activities block.)
 	showgrades int  Défaut pour « 1 » //1 if grades are shown, otherwise 0
 	newsitems int  Défaut pour « 5 » //number of recent items appearing on the course page
 	startdate int  Optionnel //timestamp when the course start
@@ -393,7 +396,9 @@ function core_course_create_courses_object()
 
 	$idnumber = (string) $_REQUEST['course_period_id'];
 	$summaryformat = 1;
-	$format = 'weeks';
+	// @since 13.1 Add Moodle Course Format configuration option
+	$format = ProgramConfig( 'moodle', 'MOODLE_COURSE_FORMAT' ) ?
+		ProgramConfig( 'moodle', 'MOODLE_COURSE_FORMAT' ) : 'weeks';
 	$showgrades = 1;
 	$newsitems = 5;
 	//convert YYYY-MM-DD to timestamp

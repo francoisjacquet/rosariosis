@@ -57,7 +57,9 @@ function core_course_create_courses_object()
 
 	$idnumber = (string) $rolled_course_period['COURSE_PERIOD_ID'];
 	$summaryformat = 1;
-	$format = 'weeks';
+	// @since 13.1 Add Moodle Course Format configuration option
+	$format = ProgramConfig( 'moodle', 'MOODLE_COURSE_FORMAT' ) ?
+		ProgramConfig( 'moodle', 'MOODLE_COURSE_FORMAT' ) : 'weeks';
 	$showgrades = 1;
 	$newsitems = 5;
 

@@ -23,6 +23,7 @@ Users and courses can only be rolled ONCE in RosarioSIS (once every year).
 Plugin Configuration
 
 - Configure Moodle API and Test
+- Configure [Moodle Course Format](https://docs.moodle.org/en/Course_formats)
 - Import Users
 
 Create Student Account
