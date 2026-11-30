@@ -190,9 +190,9 @@ function GetStuList( &$extra = [] )
 
 			$functions['CONTACT_INFO'] = 'makeContactInfo';
 
-			$extra['singular'] = 'Student Address';
+			$extra['singular'] = _( 'Student Address' );
 
-			$extra['plural'] = 'Student Addresses';
+			$extra['plural'] = _( 'Student Addresses' );
 
 			$extra2['NoSearchTerms'] = true;
 
@@ -344,9 +344,9 @@ function GetStuList( &$extra = [] )
 						ssm.STUDENT_ID AS PARENTS ";
 				}
 
-				$extra['singular'] = 'Student Address';
+				$extra['singular'] = _( 'Student Address' );
 
-				$extra['plural'] = 'Student Addresses';
+				$extra['plural'] = _( 'Student Addresses' );
 
 				if ( $view_other_RET['HOME_PHONE'][1]['VALUE'] === 'Y' )
 				{
