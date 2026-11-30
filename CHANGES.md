@@ -31,6 +31,7 @@ Changes in 13.1
 - JS fix repeatListTHead() for compatibility with the Responsive List Unfold plugin in warehouse.js
 - Security SQL raise minimum password strength to 3 (was 2) in rosariosis.sql & rosariosis_mysql.sql
 - Translate "Balance" in Food_Service/User.inc.php
+- Fix PHP 5.6 warning is_readable(): open_basedir restriction in effect in Security.php
 
 Changes in 13.0.4
 -----------------

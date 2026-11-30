@@ -433,8 +433,12 @@ class Security {
 			return $output;
 		}
 
+		if (function_exists('openssl_random_pseudo_bytes'))
+		{
+			return openssl_random_pseudo_bytes($length);
+		}
 
-		if (is_readable('/dev/urandom') && ($fp = fopen('/dev/urandom', 'rb')) !== FALSE)
+		if (@is_readable('/dev/urandom') && ($fp = fopen('/dev/urandom', 'rb')) !== FALSE)
 		{
 			// Try not to waste entropy ...
 			stream_set_chunk_size($fp, $length);
@@ -444,11 +448,6 @@ class Security {
 			{
 				return $output;
 			}
-		}
-
-		if (function_exists('openssl_random_pseudo_bytes'))
-		{
-			return openssl_random_pseudo_bytes($length);
 		}
 
 		return FALSE;
