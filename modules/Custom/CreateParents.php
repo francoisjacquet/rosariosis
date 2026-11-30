@@ -299,6 +299,8 @@ if ( $_REQUEST['modfunc'] === 'save'
 				'__SCHOOL_ID__' => SchoolInfo( 'TITLE' ),
 				'__USERNAME__' => $staff['USERNAME'],
 				'__PASSWORD__' => $password,
+				// @since 13.1 Add __ROSARIO_URL__ to substitution codes
+				'__ROSARIO_URL__' => RosarioURL(),
 			];
 
 			$msg = SubstitutionsTextMake( $substitutions, $message[$account] );
@@ -405,6 +407,8 @@ if ( ! $_REQUEST['modfunc'] && ! empty( $email_column ) )
 			'__SCHOOL_ID__' => _( 'School' ),
 			'__USERNAME__' => _( 'Username' ),
 			'__PASSWORD__' => _( 'Password' ),
+			// @since 13.1 Add __ROSARIO_URL__ to substitution codes
+			'__ROSARIO_URL__' => sprintf( _( '%s URL' ), Config( 'NAME' ) ),
 		];
 
 		$extra['extra_header_left'] .= '<tr class="st"><td class="valign-top">' .

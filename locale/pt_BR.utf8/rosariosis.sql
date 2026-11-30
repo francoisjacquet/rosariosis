@@ -257,7 +257,9 @@ Os dados da sua conta s&atilde;o:
 Name de usu&aacute;rio: __USERNAME__
 Senha: __PASSWORD__
 
-Um link para o Sistema de Informações Académicas e instruções para acesso estão disponíveis no site da instituição.__BLOCK2__Caro __PARENT_NAME__,
+Link para o site do Sistema de Informação Académica:
+__ROSARIO_URL__
+__BLOCK2__Caro __PARENT_NAME__,
 
 Os seguintes alunos foram adicionados &agrave; conta dos pais ou respons&aacute;vel no Sistema de Informa&ccedil;&otilde;es Acad&ecirc;micas:
 __ASSOCIADOS_ESTUDANTES__'
@@ -271,9 +273,10 @@ __ASSOCIADOS_ESTUDANTES__
 
 Os dados da sua conta s&atilde; o:
 Name de usu&aacute;rio: __USERNAME__
-Senha: __PASSWORD__
+Nova senha: __PASSWORD__
 
-O link para o Sistema de Informação Académica e as instruções de acesso estão disponíveis no site da instituição.'
+Link para o site do Sistema de Informação Académica:
+__ROSARIO_URL__'
 WHERE modname='Custom/NotifyParents.php';
 
 

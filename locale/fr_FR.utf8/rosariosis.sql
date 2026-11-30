@@ -300,7 +300,9 @@ Vos identifiants :
 Nom d''utilisateur : __USERNAME__
 Mot de passe : __PASSWORD__
 
-Un lien vers le site du logiciel de gestion scolaire et les instructions pour y accéder sont disponibles sur le site de l''école.__BLOCK2__Cher __PARENT_NAME__,
+Lien vers le site du logiciel de gestion scolaire :
+__ROSARIO_URL__
+__BLOCK2__Cher __PARENT_NAME__,
 
 Les élèves suivants ont été associé à votre compte parent dans le logiciel de gestion scolaire:
 __ASSOCIATED_STUDENTS__'
@@ -314,9 +316,10 @@ __ASSOCIATED_STUDENTS__
 
 Vos identifiants :
 Nom d''utilisateur : __USERNAME__
-Mot de passe : __PASSWORD__
+Nouveau mot de passe : __PASSWORD__
 
-Un lien vers le site du logiciel de gestion scolaire et les instructions pour y accéder sont disponibles sur le site de l''école.'
+Lien vers le site du logiciel de gestion scolaire :
+__ROSARIO_URL__'
 WHERE modname='Custom/NotifyParents.php';
 
 

@@ -3166,7 +3166,9 @@ Your account credentials are:
 Username: __USERNAME__
 Password: __PASSWORD__
 
-A link to the SIS website and instructions for access are available on the school''s website__BLOCK2__Dear __PARENT_NAME__,
+Link to the SIS website:
+__ROSARIO_URL__
+__BLOCK2__Dear __PARENT_NAME__,
 
 The following students have been added to your parent account on the SIS:
 __ASSOCIATED_STUDENTS__', CURRENT_TIMESTAMP, NULL);
@@ -3177,9 +3179,10 @@ __ASSOCIATED_STUDENTS__
 
 Your account credentials are:
 Username: __USERNAME__
-Password: __PASSWORD__
+New password: __PASSWORD__
 
-A link to the SIS website and instructions for access are available on the school''s website', CURRENT_TIMESTAMP, NULL);
+Link to the SIS website:
+__ROSARIO_URL__', CURRENT_TIMESTAMP, NULL);
 
 --
 -- Data for Name: user_profiles; Type: TABLE DATA;

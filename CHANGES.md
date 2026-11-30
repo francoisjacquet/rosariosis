@@ -34,6 +34,7 @@ Changes in 13.1
 - Fix PHP 5.6 warning is_readable(): open_basedir restriction in effect in Security.php
 - Add Moodle Course Format configuration option in Moodle/Scheduling/Courses.php, Moodle/School_Setup/Rollover.php & Moodle/config.inc.php
 - Translate "Student Addresses" in GetStuList.fnc.php & rosariosis.po
+- Add `__ROSARIO_URL__` to substitution codes in CreateParents.php, NotifyParents.php, rosariosis.sql & rosariosis_mysql.sql
 
 Changes in 13.0.4
 -----------------

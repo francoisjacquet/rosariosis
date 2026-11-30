@@ -88,6 +88,8 @@ if ( $_REQUEST['modfunc'] === 'save' )
 				'__SCHOOL_ID__' => SchoolInfo( 'TITLE' ),
 				'__USERNAME__' => $staff['USERNAME'],
 				'__PASSWORD__' => $password,
+				// @since 13.2 Add __ROSARIO_URL__ to substitution codes
+				'__ROSARIO_URL__' => RosarioURL(),
 			];
 
 			$msg = SubstitutionsTextMake( $substitutions, $message );
@@ -164,6 +166,8 @@ if ( ! $_REQUEST['modfunc'] || $_REQUEST['search_modfunc'] === 'list' )
 			'__SCHOOL_ID__' => _( 'School' ),
 			'__USERNAME__' => _( 'Username' ),
 			'__PASSWORD__' => _( 'Password' ),
+			// @since 13.2 Add __ROSARIO_URL__ to substitution codes
+			'__ROSARIO_URL__' => sprintf( _( '%s URL' ), Config( 'NAME' ) ),
 		];
 
 		$extra['extra_header_left'] .= '<tr class="st"><td class="valign-top">' .
