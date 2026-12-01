@@ -855,19 +855,41 @@ if ( $_REQUEST['modfunc'] === 'list_events' )
 		Buttons( _( 'Go' ) )
 	);
 
+	// @since 13.1 Add "Grade Levels" column to Events list
+	$functions = [
+		'SCHOOL_DATE' => 'ProperDate',
+		'DESCRIPTION' => 'makeTextarea',
+		'PUBLISHED_GRADE_LEVELS' => '_makeGradeLevels',
+	];
 
-	$functions = [ 'SCHOOL_DATE' => 'ProperDate', 'DESCRIPTION' => 'makeTextarea' ];
-
-	$events_RET = DBGet( "SELECT ID,SCHOOL_DATE,TITLE,DESCRIPTION
+	$events_sql = "SELECT ID,SCHOOL_DATE,TITLE,DESCRIPTION,PUBLISHED_GRADE_LEVELS
 		FROM calendar_events
 		WHERE SCHOOL_DATE BETWEEN '" . $start_date . "' AND '" . $end_date . "'
 		AND SYEAR='" . UserSyear() . "'
-		AND SCHOOL_ID='" . UserSchool() . "'", $functions );
+		AND SCHOOL_ID='" . UserSchool() . "'";
+
+	if ( User( 'PROFILE' ) === 'student'
+		|| User( 'PROFILE' ) === 'parent' )
+	{
+		// @since 13.1 SQL Limit Calendar Events to Grade Levels
+		// Note: for parents, we do not display events for ALL students, as other students may be in other schools.
+		$events_sql .= " AND (PUBLISHED_GRADE_LEVELS IS NULL
+			OR position(CONCAT(',', (SELECT GRADE_ID
+				FROM student_enrollment
+				WHERE STUDENT_ID='" . UserStudentID() . "'
+				AND SCHOOL_ID='" . UserSchool() . "'
+				AND SYEAR='" . UserSyear() . "'
+				ORDER BY START_DATE DESC
+				LIMIT 1), ',') IN PUBLISHED_GRADE_LEVELS)>0)";
+	}
+
+	$events_RET = DBGet( $events_sql, $functions );
 
 	$column_names = [
 		'SCHOOL_DATE' => _( 'Date' ),
 		'TITLE' => _('Event'),
-		'DESCRIPTION' => _( 'Description' )
+		'DESCRIPTION' => _( 'Description' ),
+		'PUBLISHED_GRADE_LEVELS' => _( 'Grade Levels' ),
 	];
 
 	ListOutput( $events_RET, $column_names, 'Event', 'Events');
@@ -1153,12 +1175,29 @@ if ( ! $_REQUEST['modfunc'] )
 	echo '<br />';
 
 	// Get Events
-	$events_RET = DBGet( "SELECT ID,SCHOOL_DATE,TITLE,DESCRIPTION
+	$events_sql = "SELECT ID,SCHOOL_DATE,TITLE,DESCRIPTION
 		FROM calendar_events
 		WHERE SCHOOL_DATE BETWEEN '" . $first_day_month . "'
 		AND '" . $last_day_month . "'
 		AND SYEAR='" . UserSyear() . "'
-		AND SCHOOL_ID='" . UserSchool() . "'", [], [ 'SCHOOL_DATE' ] );
+		AND SCHOOL_ID='" . UserSchool() . "'";
+
+	if ( User( 'PROFILE' ) === 'student'
+		|| User( 'PROFILE' ) === 'parent' )
+	{
+		// @since 13.1 SQL Limit Calendar Events to Grade Levels
+		// Note: for parents, we do not display events for ALL students, as other students may be in other schools.
+		$events_sql .= " AND (PUBLISHED_GRADE_LEVELS IS NULL
+			OR position(CONCAT(',', (SELECT GRADE_ID
+				FROM student_enrollment
+				WHERE STUDENT_ID='" . UserStudentID() . "'
+				AND SCHOOL_ID='" . UserSchool() . "'
+				AND SYEAR='" . UserSyear() . "'
+				ORDER BY START_DATE DESC
+				LIMIT 1), ',') IN PUBLISHED_GRADE_LEVELS)>0)";
+	}
+
+	$events_RET = DBGet( $events_sql, [], [ 'SCHOOL_DATE' ] );
 
 	// Get Assignments
 	$assignments_RET = null;
@@ -1312,4 +1351,48 @@ if ( ! $_REQUEST['modfunc'] )
 			FormatInputTitle( _( 'Legend' ), '', false, '' )
 		);
 	}
+}
+
+/**
+ * Make Grade Levels
+ *
+ * Local function
+ * DBGet() callback
+ *
+ * @since 13.1
+ *
+ * @param  string $value  List of Grade IDs.
+ * @param  string $column Column, default to 'PUBLISHED_GRADE_LEVELS'.
+ *
+ * @return string Grade Levels.
+ */
+function _makeGradeLevels( $value, $column = 'PUBLISHED_GRADE_LEVELS' )
+{
+	static $grade_levels_RET = null;
+
+	if ( ! $value )
+	{
+		return '';
+	}
+
+	if ( is_null( $grade_levels_RET ) )
+	{
+		$grade_levels_RET = DBGet( "SELECT ID,TITLE
+			FROM school_gradelevels
+			WHERE SCHOOL_ID='" . UserSchool() . "'" );
+	}
+
+	$grade_levels = [];
+
+	$values = explode( ',', trim( $value, ',' ) );
+
+	foreach ( (array) $grade_levels_RET as $grade_level )
+	{
+		if ( in_array( $grade_level['ID'], $values ) )
+		{
+			$grade_levels[] = $grade_level['TITLE'];
+		}
+	}
+
+	return implode( ', ', $grade_levels );
 }

@@ -37,6 +37,8 @@ Changes in 13.1
 - Add `__ROSARIO_URL__` to substitution codes in CreateParents.php, NotifyParents.php, rosariosis.sql & rosariosis_mysql.sql
 - SQL add PUBLISHED_GRADE_LEVELS column to calendar_events table in rosariosis.sql, rosariosis_mysql.sql & Update.fnc.php
 - Add "Limit to Grade Levels" field to Calendar Events in Calendar.php
+- Add "Grade Levels" column to Events list in Calendar.php & Portal.php
+- SQL Limit Calendar Events to Grade Levels in Calendar.php & Portal.php
 
 Changes in 13.0.4
 -----------------

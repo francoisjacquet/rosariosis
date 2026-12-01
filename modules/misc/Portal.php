@@ -143,6 +143,7 @@ $events_LO_columns = [
 	'SCHOOL_DATE' => _( 'Date' ),
 	'TITLE' => _( 'Event' ),
 	'DESCRIPTION' => _( 'Description' ),
+	'PUBLISHED_GRADE_LEVELS' => _( 'Grade Levels' ),
 ];
 
 $missing_attendance_LO_columns = [
@@ -245,7 +246,9 @@ switch ( User( 'PROFILE' ) )
 			);
 		}
 
-		$events_RET = DBGet( "SELECT ce.ID,ce.TITLE,ce.DESCRIPTION,ce.SCHOOL_DATE AS SCHOOL_DATE,ce.SCHOOL_DATE AS DAY,s.TITLE AS SCHOOL
+		// @since 13.1 Add "Grade Levels" column to Events list
+		$events_RET = DBGet( "SELECT ce.ID,ce.TITLE,ce.DESCRIPTION,ce.SCHOOL_DATE AS SCHOOL_DATE,
+		ce.SCHOOL_DATE AS DAY,ce.PUBLISHED_GRADE_LEVELS,ce.SCHOOL_ID,s.TITLE AS SCHOOL
 		FROM calendar_events ce,schools s,staff st
 		WHERE ce.SCHOOL_DATE BETWEEN CURRENT_DATE
 		AND (CURRENT_DATE + INTERVAL " . ( $DatabaseType === 'mysql' ? '11 DAY' : "'11 DAY'" ) . ")
@@ -258,6 +261,7 @@ switch ( User( 'PROFILE' ) )
 			'SCHOOL_DATE' => 'ProperDate',
 			'DAY' => '_eventDay',
 			'DESCRIPTION' => 'makeTextarea',
+			'PUBLISHED_GRADE_LEVELS' => '_makeGradeLevels',
 		] );
 
 		if ( $events_RET )
@@ -379,6 +383,51 @@ switch ( User( 'PROFILE' ) )
 						AND TABLE_NAME='" . (int) $category['ID'] . "')
 					ORDER BY cp.TITLE,acc.SCHOOL_DATE
 					LIMIT 1000", [ 'SCHOOL_DATE' => '_makeTakeAttendanceLink' ], [ 'COURSE_PERIOD_ID' ] );
+
+					if ( ROSARIO_EXPERIMENTAL ) :
+					$missing_attendance_RET = DBGetPrep( "SELECT cp.COURSE_PERIOD_ID,
+					acc.SCHOOL_DATE,cp.TITLE,:CATEGORY_ID AS CATEGORY_ID,sp.PERIOD_ID
+					FROM attendance_calendar acc
+					JOIN course_periods cp ON cp.SCHOOL_ID=acc.SCHOOL_ID
+					AND cp.CALENDAR_ID=acc.CALENDAR_ID
+					AND cp.SYEAR=:SYEAR
+					JOIN course_period_school_periods cpsp ON cp.COURSE_PERIOD_ID=cpsp.COURSE_PERIOD_ID
+					JOIN school_periods sp ON sp.PERIOD_ID=cpsp.PERIOD_ID
+					JOIN school_marking_periods mp ON cp.MARKING_PERIOD_ID=mp.MARKING_PERIOD_ID
+					AND mp.MP<>'PRO'
+					AND mp.SCHOOL_ID=acc.SCHOOL_ID
+					AND acc.SCHOOL_DATE BETWEEN mp.START_DATE AND mp.END_DATE
+					WHERE acc.SCHOOL_ID=:SCHOOL_ID
+					AND acc.SCHOOL_DATE<CURRENT_DATE
+					AND position(CONCAT(',',:CATEGORY_ID,',') IN cp.DOES_ATTENDANCE)>0
+					AND EXISTS(SELECT 1
+						FROM schedule se
+						WHERE cp.COURSE_PERIOD_ID=se.COURSE_PERIOD_ID
+						AND se.SYEAR=cp.SYEAR
+						AND se.SCHOOL_ID=acc.SCHOOL_ID
+						AND acc.SCHOOL_DATE>=se.START_DATE
+						AND (se.END_DATE IS NULL OR acc.SCHOOL_DATE<=se.END_DATE))
+					AND (sp.BLOCK IS NULL AND position(substring('UMTWHFS' FROM " .
+						( $DatabaseType === 'mysql' ?
+							"DAYOFWEEK(acc.SCHOOL_DATE)" :
+							"cast(extract(DOW FROM acc.SCHOOL_DATE)+1 AS int)" ) .
+						" FOR 1) IN cpsp.DAYS)>0 OR (sp.BLOCK IS NOT NULL AND sp.BLOCK=acc.BLOCK))
+					AND NOT EXISTS(SELECT 1
+						FROM attendance_completed ac
+						WHERE ac.SCHOOL_DATE=acc.SCHOOL_DATE
+						AND ac.STAFF_ID=cp.TEACHER_ID
+						AND ac.PERIOD_ID=cpsp.PERIOD_ID
+						AND TABLE_NAME=:CATEGORY_ID)
+					ORDER BY cp.TITLE,acc.SCHOOL_DATE
+					LIMIT 1000",
+					[
+						'CATEGORY_ID' => (int) $category['ID'],
+						'SYEAR' => UserSyear(),
+						'SCHOOL_ID' => UserSchool(),
+					],
+					[ 'SCHOOL_DATE' => '_makeTakeAttendanceLink' ],
+					[ 'COURSE_PERIOD_ID' ] );
+					endif;
 				}
 
 				if ( $missing_attendance_RET )
@@ -516,7 +565,9 @@ switch ( User( 'PROFILE' ) )
 			);
 		}
 
-		$events_RET = DBGet( "SELECT ce.ID,ce.TITLE,ce.DESCRIPTION,ce.SCHOOL_DATE,ce.SCHOOL_DATE AS DAY,s.TITLE AS SCHOOL
+		// @since 13.1 Add "Grade Levels" column to Events list
+		$events_RET = DBGet( "SELECT ce.ID,ce.TITLE,ce.DESCRIPTION,ce.SCHOOL_DATE,
+		ce.SCHOOL_DATE AS DAY,ce.PUBLISHED_GRADE_LEVELS,ce.SCHOOL_ID,s.TITLE AS SCHOOL
 		FROM calendar_events ce,schools s
 		WHERE ce.SCHOOL_DATE BETWEEN CURRENT_DATE
 		AND (CURRENT_DATE + INTERVAL " . ( $DatabaseType === 'mysql' ? '11 DAY' : "'11 DAY'" ) . ")
@@ -528,6 +579,7 @@ switch ( User( 'PROFILE' ) )
 			'SCHOOL_DATE' => 'ProperDate',
 			'DAY' => '_eventDay',
 			'DESCRIPTION' => 'makeTextarea',
+			'PUBLISHED_GRADE_LEVELS' => '_makeGradeLevels',
 		] );
 
 		if ( $events_RET )
@@ -794,18 +846,47 @@ switch ( User( 'PROFILE' ) )
 			);
 		}
 
-		$events_RET = DBGet( "SELECT ce.ID,ce.TITLE,ce.SCHOOL_DATE,ce.SCHOOL_DATE AS DAY,ce.DESCRIPTION,s.TITLE AS SCHOOL
+		// @since 13.1 SQL Limit Calendar Events to Grade Levels
+		$student_grade_levels_RET = DBGet( "SELECT DISTINCT se.GRADE_ID
+			FROM students_join_users sju, student_enrollment se
+			WHERE sju.STAFF_ID='" . User( 'STAFF_ID' ) . "'
+			AND se.SYEAR='" . UserSyear() . "'
+			AND se.STUDENT_ID=sju.STUDENT_ID
+			AND se.START_DATE<=CURRENT_DATE
+			AND (se.END_DATE>=CURRENT_DATE OR se.END_DATE IS NULL)" );
+
+		$where_grade_levels_sql = " AND (ce.PUBLISHED_GRADE_LEVELS IS NULL";
+
+		foreach ( (array) $student_grade_levels_RET as $student_grade_level )
+		{
+			$where_grade_levels_sql .= " OR position(CONCAT(',', '" .
+				(int) $student_grade_level['GRADE_ID'] . "', ',') IN ce.PUBLISHED_GRADE_LEVELS)>0";
+		}
+
+		$where_grade_levels_sql .= ")";
+
+		// @since 13.1 Add "Grade Levels" column to Events list
+		$events_RET = DBGet( "SELECT ce.ID,ce.TITLE,ce.SCHOOL_DATE,ce.SCHOOL_DATE AS DAY,
+		ce.DESCRIPTION,ce.PUBLISHED_GRADE_LEVELS,ce.SCHOOL_ID,s.TITLE AS SCHOOL
 		FROM calendar_events ce,schools s
 		WHERE ce.SCHOOL_DATE BETWEEN CURRENT_DATE
 		AND (CURRENT_DATE + INTERVAL " . ( $DatabaseType === 'mysql' ? '11 DAY' : "'11 DAY'" ) . ")
 		AND ce.SYEAR='" . UserSyear() . "'
-		AND ce.SCHOOL_ID IN (SELECT DISTINCT SCHOOL_ID FROM students_join_users sju, student_enrollment se WHERE sju.STAFF_ID='" . User( 'STAFF_ID' ) . "' AND se.SYEAR=ce.SYEAR AND se.STUDENT_ID=sju.STUDENT_ID AND se.START_DATE<=CURRENT_DATE AND (se.END_DATE>=CURRENT_DATE OR se.END_DATE IS NULL))
+		AND ce.SCHOOL_ID IN (SELECT DISTINCT SCHOOL_ID
+			FROM students_join_users sju, student_enrollment se
+			WHERE sju.STAFF_ID='" . User( 'STAFF_ID' ) . "'
+			AND se.SYEAR=ce.SYEAR
+			AND se.STUDENT_ID=sju.STUDENT_ID
+			AND se.START_DATE<=CURRENT_DATE
+			AND (se.END_DATE>=CURRENT_DATE OR se.END_DATE IS NULL))
+		" . $where_grade_levels_sql . "
 		AND s.ID=ce.SCHOOL_ID
 		AND s.SYEAR=ce.SYEAR
 		ORDER BY ce.SCHOOL_DATE,s.TITLE", [
 			'SCHOOL_DATE' => 'ProperDate',
 			'DAY' => '_eventDay',
 			'DESCRIPTION' => 'makeTextarea',
+			'PUBLISHED_GRADE_LEVELS' => '_makeGradeLevels',
 		] );
 
 		if ( $events_RET )
@@ -1001,15 +1082,25 @@ switch ( User( 'PROFILE' ) )
 			);
 		}
 
-		$events_RET = DBGet( "SELECT ID,TITLE,SCHOOL_DATE,SCHOOL_DATE AS DAY,DESCRIPTION
+		// @since 13.1 Add "Grade Levels" column to Events list
+		$events_RET = DBGet( "SELECT ID,TITLE,SCHOOL_DATE,SCHOOL_DATE AS DAY,PUBLISHED_GRADE_LEVELS,DESCRIPTION
 		FROM calendar_events
 		WHERE SCHOOL_DATE BETWEEN CURRENT_DATE
 		AND (CURRENT_DATE + INTERVAL " . ( $DatabaseType === 'mysql' ? '11 DAY' : "'11 DAY'" ) . ")
 		AND SYEAR='" . UserSyear() . "'
-		AND SCHOOL_ID='" . UserSchool() . "'", [
+		AND SCHOOL_ID='" . UserSchool() . "'
+		AND (PUBLISHED_GRADE_LEVELS IS NULL
+			OR position(CONCAT(',', (SELECT GRADE_ID
+				FROM student_enrollment
+				WHERE STUDENT_ID='" . UserStudentID() . "'
+				AND SCHOOL_ID='" . UserSchool() . "'
+				AND SYEAR='" . UserSyear() . "'
+				ORDER BY START_DATE DESC
+				LIMIT 1), ',') IN PUBLISHED_GRADE_LEVELS)>0)", [
 			'SCHOOL_DATE' => 'ProperDate',
 			'DAY' => '_eventDay',
 			'DESCRIPTION' => 'makeTextarea',
+			'PUBLISHED_GRADE_LEVELS' => '_makeGradeLevels',
 		] );
 
 		if ( $events_RET )
@@ -1291,9 +1382,53 @@ function _redirectTakeAttendance()
 
 	header( 'Location: ' . URLEscape( $take_attendance_url ) );
 
-	// echo '<script>ajaxLink(' . json_encode( $take_attendance_url ) . ');</script>';
-
-	// Warehouse( 'footer' );
-
 	return die();
+}
+
+/**
+ * Make Grade Levels
+ *
+ * Local function
+ * DBGet() callback
+ *
+ * @since 13.1
+ *
+ * @param  string $value  List of Grade IDs.
+ * @param  string $column Column, default to 'PUBLISHED_GRADE_LEVELS'.
+ *
+ * @return string Grade Levels.
+ */
+function _makeGradeLevels( $value, $column = 'PUBLISHED_GRADE_LEVELS' )
+{
+	global $THIS_RET;
+
+	static $grade_levels_RET = [];
+
+	if ( ! $value )
+	{
+		return '';
+	}
+
+	$school_id = ! empty( $THIS_RET['SCHOOL_ID'] ) ? $THIS_RET['SCHOOL_ID'] : UserSchool();
+
+	if ( ! isset( $grade_levels_RET[ $school_id ] ) )
+	{
+		$grade_levels_RET[ $school_id ] = DBGet( "SELECT ID,TITLE
+			FROM school_gradelevels
+			WHERE SCHOOL_ID='" . (int) $school_id . "'" );
+	}
+
+	$grade_levels = [];
+
+	$values = explode( ',', trim( $value, ',' ) );
+
+	foreach ( (array) $grade_levels_RET[ $school_id ] as $grade_level )
+	{
+		if ( in_array( $grade_level['ID'], $values ) )
+		{
+			$grade_levels[] = $grade_level['TITLE'];
+		}
+	}
+
+	return implode( ', ', $grade_levels );
 }
