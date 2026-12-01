@@ -297,6 +297,10 @@ function Update()
 		case version_compare( $from_version, '13.0.3', '<' ) :
 
 			$return = _update1303();
+
+		case version_compare( $from_version, '13.1', '<' ) :
+
+			$return = _update131();
 	}
 
 	// Update version in DB config table.
@@ -1904,6 +1908,44 @@ function _update1303()
 					AND mp.syear = schools.syear
 			ORDER BY srcg.course_period_id;
 		COMMIT;" );
+
+	return $return;
+}
+
+
+/**
+ * Update to version 13.1
+ *
+ * 1. calendar_events table: Add PUBLISHED_GRADE_LEVELS column.
+ *
+ * Local function
+ *
+ * @since 13.1
+ *
+ * @return boolean false if update failed or if not called by Update(), else true
+ */
+function _update131()
+{
+	global $DatabaseType;
+
+	_isCallerUpdate( debug_backtrace() );
+
+	$return = true;
+
+	/**
+	 * 1. calendar_events table: Add PUBLISHED_GRADE_LEVELS column.
+	 */
+	$published_grade_levels_column_exists = DBGetOne( "SELECT 1
+		FROM information_schema.columns
+		WHERE table_schema=" . ( $DatabaseType === 'mysql' ? 'DATABASE()' : 'CURRENT_SCHEMA()' ) . "
+		AND table_name='calendar_events'
+		AND column_name='published_grade_levels';" );
+
+	if ( ! $published_grade_levels_column_exists )
+	{
+		DBQuery( "ALTER TABLE calendar_events
+		ADD published_grade_levels text;" );
+	}
 
 	return $return;
 }

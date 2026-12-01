@@ -735,6 +735,7 @@ CREATE TABLE calendar_events (
     school_date date,
     title varchar(50) NOT NULL,
     description longtext,
+    published_grade_levels text, -- @since 13.1
     created_at timestamp DEFAULT current_timestamp,
     updated_at timestamp NULL ON UPDATE current_timestamp,
     FOREIGN KEY (school_id,syear) REFERENCES schools(id,syear)

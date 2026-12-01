@@ -35,6 +35,7 @@ Changes in 13.1
 - Add Moodle Course Format configuration option in Moodle/Scheduling/Courses.php, Moodle/School_Setup/Rollover.php & Moodle/config.inc.php
 - Translate "Student Addresses" in GetStuList.fnc.php & rosariosis.po
 - Add `__ROSARIO_URL__` to substitution codes in CreateParents.php, NotifyParents.php, rosariosis.sql & rosariosis_mysql.sql
+- SQL add PUBLISHED_GRADE_LEVELS column to calendar_events table in rosariosis.sql, rosariosis_mysql.sql & Update.fnc.php
 
 Changes in 13.0.4
 -----------------
