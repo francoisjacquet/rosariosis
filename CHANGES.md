@@ -36,6 +36,7 @@ Changes in 13.1
 - Translate "Student Addresses" in GetStuList.fnc.php & rosariosis.po
 - Add `__ROSARIO_URL__` to substitution codes in CreateParents.php, NotifyParents.php, rosariosis.sql & rosariosis_mysql.sql
 - SQL add PUBLISHED_GRADE_LEVELS column to calendar_events table in rosariosis.sql, rosariosis_mysql.sql & Update.fnc.php
+- Add "Limit to Grade Levels" field to Calendar Events in Calendar.php
 
 Changes in 13.0.4
 -----------------

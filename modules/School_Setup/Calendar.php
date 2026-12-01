@@ -511,6 +511,19 @@ if ( $_REQUEST['modfunc'] === 'detail_save'
 			$_REQUEST['values']['DESCRIPTION'] = DBEscapeString( SanitizeMarkDown( $_POST['values']['DESCRIPTION'] ) );
 		}
 
+		if ( isset( $_REQUEST['values']['PUBLISHED_GRADE_LEVELS'] ) )
+		{
+			// @since 13.1 Add "Limit to Grade Levels" field to Calendar Events
+			$published_grade_levels = implode( ',', $_REQUEST['values']['PUBLISHED_GRADE_LEVELS'] );
+
+			$_REQUEST['values']['PUBLISHED_GRADE_LEVELS'] = '';
+
+			if ( $published_grade_levels )
+			{
+				$_REQUEST['values']['PUBLISHED_GRADE_LEVELS'] = ',' . $published_grade_levels;
+			}
+		}
+
 		// Update Event.
 		if ( $_REQUEST['event_id'] !== 'new' )
 		{
@@ -540,10 +553,10 @@ if ( $_REQUEST['modfunc'] === 'detail_save'
 						'Y-m-d',
 						mktime( 0, 0, 0,
 							$_REQUEST['month_values']['SCHOOL_DATE'],
-								$_REQUEST['day_values']['SCHOOL_DATE'] + $i,
+							$_REQUEST['day_values']['SCHOOL_DATE'] + $i,
 							$_REQUEST['year_values']['SCHOOL_DATE']
 						)
-						);
+					);
 				}
 
 				$insert_columns = [ 'SYEAR' => UserSyear() , 'SCHOOL_ID' => UserSchool() ];
@@ -600,7 +613,7 @@ if ( $_REQUEST['modfunc'] === 'detail' )
 		if ( $_REQUEST['event_id'] !== 'new' )
 		{
 			// Security fix #391 IDOR/BOLA: cross-school calendar event access via event_id
-			$RET = DBGet( "SELECT TITLE,DESCRIPTION,SCHOOL_DATE
+			$RET = DBGet( "SELECT TITLE,DESCRIPTION,SCHOOL_DATE,PUBLISHED_GRADE_LEVELS
 				FROM calendar_events
 				WHERE ID='" . (int) $_REQUEST['event_id'] . "'
 				AND SYEAR='" . UserSyear() . "'
@@ -717,6 +730,34 @@ if ( $_REQUEST['modfunc'] === 'detail' )
 			<input name="REPEAT" id="REPEAT" value="0" type="number" min="0" max="300" />&nbsp;' . _( 'Days' ) .
 			FormatInputTitle( _( 'Event Repeat' ), 'REPEAT' ) .
 		'</td></tr>';
+	}
+
+	if ( empty( $_REQUEST['assignment_id'] )
+		&& ( ! empty( $RET[1]['PUBLISHED_GRADE_LEVELS'] ) || AllowEdit() ) )
+	{
+		// @since 13.1 Add "Limit to Grade Levels" field to Calendar Events
+		$grade_levels_RET = DBGet( "SELECT ID,TITLE FROM school_gradelevels
+			WHERE SCHOOL_ID='" . UserSchool() . "'
+			ORDER BY SORT_ORDER IS NULL,SORT_ORDER" );
+
+		$grade_level_options = [];
+
+		foreach ( (array) $grade_levels_RET as $grade_level )
+		{
+			$grade_level_options[ $grade_level['ID'] ] = $grade_level['TITLE'];
+		}
+
+		$value_array = explode( ',', trim( issetVal( $RET[1]['PUBLISHED_GRADE_LEVELS'], '' ), ',' ) );
+
+		echo '<tr><td>' . Select2Input(
+			$value_array,
+			'values[PUBLISHED_GRADE_LEVELS][]',
+			( AllowEdit() ? _( 'Limit to Grade Levels' ) : _( 'Grade Levels' ) ),
+			$grade_level_options,
+			'N/A', // Save when none selected, add hidden empty input
+			'multiple style="width: 240px" autocomplete="off"', // Multiple select inputs.
+			false
+		) . '</td></tr>';
 	}
 
 	// Hook.
