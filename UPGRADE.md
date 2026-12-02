@@ -1,6 +1,15 @@
 # UPGRADE
 ## RosarioSIS Student Information System
 
+Upgrade to 13.1
+---------------
+
+### Breaking change
+
+[config.inc.php](https://gitlab.com/francoisjacquet/rosariosis/-/blob/mobile/INSTALL.md#installing-the-package)
+- Add `$TrustedProxies` optional config variable. Trusted proxies. List of IP addresses or CIDR ranges (comma separated values). Set it if RosarioSIS is behind a reverse proxy or load balancer. For example: `$TrustedProxies = '10.0.0.5, 172.16.0.0/12, fd00::/8';`
+
+
 Upgrade to 13.0
 ---------------
 

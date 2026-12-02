@@ -2,6 +2,30 @@
 
 ## RosarioSIS Student Information System
 
+New in 13.1
+-----------
+
+**Breaking change**: [upgrade instructions](UPGRADE.md#upgrade-to-131)
+
+[config.inc.php](https://gitlab.com/francoisjacquet/rosariosis/-/blob/mobile/INSTALL.md#installing-the-package)
+- Add `$TrustedProxies` optional config variable. Trusted proxies. List of IP addresses or CIDR ranges (comma separated values). Set it if RosarioSIS is behind a reverse proxy or load balancer.
+
+Students
+- Create Parent Users: Add `__ROSARIO_URL__` to substitution codes
+
+Users
+- Notify Parents: Add `__ROSARIO_URL__` to substitution codes
+
+Moodle plugin
+- Configure [Moodle Course Format](https://docs.moodle.org/en/Course_formats)
+
+[Graduation Paths](https://www.rosariosis.org/modules/graduation-paths/) module, sponsored by Aptiris Inc.
+
+[Flexible Schedule](https://gitlab.com/francoisjacquet/Flexible_Schedule) plugin
+
+[Responsive List Unfold](https://gitlab.com/francoisjacquet/Responsive_List_Unfold) plugin
+
+
 New in 13.0
 -----------
 
