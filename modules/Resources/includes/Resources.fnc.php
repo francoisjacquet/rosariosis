@@ -297,6 +297,7 @@ function ResourcesVisibilityWhereSQL()
 				FROM student_enrollment
 				WHERE STUDENT_ID='" . UserStudentID() . "'
 				AND SCHOOL_ID='" . UserSchool() . "'
+				AND SYEAR='" . UserSyear() . "'
 				ORDER BY START_DATE DESC
 				LIMIT 1), ',') IN PUBLISHED_GRADE_LEVELS)>0)";
 	}
