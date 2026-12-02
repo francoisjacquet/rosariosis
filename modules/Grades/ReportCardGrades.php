@@ -3,12 +3,12 @@
 
 DrawHeader( ProgramTitle() );
 
-if ( $_REQUEST['modfunc'] === 'update' )
+if ( $_REQUEST['modfunc'] === 'update'
+	&& AllowEdit() )
 {
-	if ( ! empty( $_REQUEST['values'] )
-		&& ! empty( $_POST['values'] )
-		&& AllowEdit()
-		&& $_REQUEST['tab_id'] )
+	$_REQUEST['values'] = issetVal( $_REQUEST['values'], [] );
+
+	if ( ! empty( $_REQUEST['tab_id'] ) )
 	{
 		foreach ( (array) $_REQUEST['values'] as $id => $columns )
 		{

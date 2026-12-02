@@ -40,6 +40,7 @@ Changes in 13.1
 - Add "Grade Levels" column to Events list in Calendar.php & Portal.php
 - SQL Limit Calendar Events to Grade Levels in Calendar.php & Portal.php
 - Fix rollover partly done due to user abort in Rollover.php
+- Check AllowEdit() on update in ReportCardGrades.php
 
 Changes in 13.0.4
 -----------------
