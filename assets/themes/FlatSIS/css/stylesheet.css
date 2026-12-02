@@ -1624,6 +1624,9 @@ div.st > .list-outer {
 /* @link https://stackoverflow.com/questions/3617020/matching-an-empty-input-box-using-css */
 
 .calendar-minutes input[type=number]:not(:placeholder-shown),
+/* @link https://stackoverflow.com/questions/55085140/detecting-if-an-option-has-been-selected-in-select-using-css */
+
+.calendar-minutes select:has(option[value=""]:not(:checked)),
 .calendar-day:hover .calendar-newevent {
 	visibility: visible;
 }
