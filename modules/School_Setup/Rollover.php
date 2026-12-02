@@ -288,6 +288,9 @@ if ( Prompt(
 	$table_list
 ) )
 {
+	// Fix rollover partly done due to user abort
+	ignore_user_abort( true );
+
 	if ( isset( $_REQUEST['tables']['courses'] )
 		&& $exists_RET['report_card_comments'][1]['COUNT']
 		&& ! isset( $_REQUEST['tables']['report_card_comments'] ) )
