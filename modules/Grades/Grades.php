@@ -523,7 +523,7 @@ $type_onchange_URL = URLEscape( "Modules.php?modname=" . $_REQUEST['modname'] .
 	( UserStudentID() ? '&student_id=' . UserStudentID() : '' ) .
 	"&type_id=" );
 
-$type_select = '<select name="type_id" id="type_id" autocomplete="off" ' .
+$type_select = '<select name="type_id" id="type_id" autocomplete="off" title="' . AttrEscape( _( 'Assignment Types' ) ) . '" ' .
 	// @since RosarioSIS 12.5 CSP remove unsafe-inline Javascript
 	// Note: `this.value` inside link is automatically replaced
 	'class="onchange-ajax-link" data-link="' . $type_onchange_URL . 'this.value">';
@@ -539,7 +539,7 @@ foreach ( (array) $types_RET as $id => $type )
 		'</option>';
 }
 
-$type_select .= '</select><label for="type_id" class="a11y-hidden">' . _( 'Assignment Types' ) . '</label>';
+$type_select .= '</select><label for="type_id" class="a11y-hidden">' . _( 'Assignment Types' ) . '</label>&nbsp;';
 
 $assignment_onchange_URL = URLEscape( "Modules.php?modname=" . $_REQUEST['modname'] .
 	'&include_inactive=' . $_REQUEST['include_inactive'] .
@@ -586,13 +586,26 @@ foreach ( (array) $assignments_RET as $id => $assignment )
 		$assignment[1]['TITLE'] . '</option>';
 }
 
-if ( $assignments_RET )
-{
-	$assignment_select .= '</optgroup>';
-}
+$assignment_select .= '</optgroup>';
 
-$assignment_select .= '</select>
-	<label for="assignment_id" class="a11y-hidden">' . _( 'Assignments' ) . '</label>';
+$assignment_select .= '</select><label for="assignment_id" class="a11y-hidden">' . _( 'Assignments' ) . '</label>';
+
+if ( ! $assignments_RET )
+{
+	// @since 13.1 Display "No assignments were found." instead of Assignments dropdown
+	$assignments_locale = ngettext( 'Assignment', 'Assignments', 0 );
+
+	if ( mb_substr( $_SESSION['locale'], 0, 2 ) !== 'de' )
+	{
+		// We are inside a sentence, convert nouns to lowercase (except for German).
+		$assignments_locale = mb_strtolower( $assignments_locale );
+	}
+
+	$assignment_select = '<span style="color:red">' . sprintf(
+		_( 'No %s were found.' ),
+		$assignments_locale
+	) . '</span>';
+}
 
 // echo '<form action="' . URLEscape( 'Modules.php?modname='.$_REQUEST['modname'].'&student_id='.UserStudentID().'' ) . '" method="POST">';
 

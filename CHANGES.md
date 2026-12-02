@@ -41,6 +41,7 @@ Changes in 13.1
 - SQL Limit Calendar Events to Grade Levels in Calendar.php & Portal.php
 - Fix rollover partly done due to user abort in Rollover.php
 - Check AllowEdit() on update in ReportCardGrades.php
+- Display "No assignments were found." instead of Assignments dropdown in Grades.php
 
 Changes in 13.0.4
 -----------------
