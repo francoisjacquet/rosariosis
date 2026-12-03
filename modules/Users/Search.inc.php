@@ -136,7 +136,9 @@ if ( empty( $_REQUEST['search_modfunc'] ) )
 
 					echo $extra['search'];
 
-					PopTable( 'footer' ) . '<br />';
+					PopTable( 'footer' );
+
+					echo '<br />';
 				}
 
 				ob_start();
@@ -152,7 +154,9 @@ if ( empty( $_REQUEST['search_modfunc'] ) )
 
 					echo $staff_fields_all;
 
-					PopTable( 'footer' ) . '<br />';
+					PopTable( 'footer' );
+
+					echo '<br />';
 				}
 
 				echo '<a href="' . PreparePHP_SELF( $_REQUEST, [ 'advanced' ] ) . '">' . _( 'Basic Search' ) . '</a>';

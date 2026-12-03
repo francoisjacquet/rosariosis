@@ -135,14 +135,18 @@ if ( empty( $_REQUEST['search_modfunc'] ) )
 
 				echo $extra['search'];
 
-				PopTable( 'footer' ) . '<br />';
+				PopTable( 'footer' );
+
+				echo '<br />';
 
 				PopTable( 'header', _( 'Student Fields' ) );
 
 				// @since 12.4 Remove unused `$extra['student_fields']['view']`
 				Search( 'student_fields_all', [] );
 
-				PopTable( 'footer' ) . '<br />';
+				PopTable( 'footer' );
+
+				echo '<br />';
 
 				echo '<a href="' . PreparePHP_SELF( $_REQUEST, [ 'advanced' ] ) . '">' .
 					_( 'Basic Search' ) . '</a>';
