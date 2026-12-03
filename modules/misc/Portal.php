@@ -152,7 +152,7 @@ $missing_attendance_LO_columns = [
 ];
 
 if ( User( 'PROFILE' ) !== 'student'
-	|| SchoolInfo( 'SCHOOLS_NB' ) > 1 )
+	&& SchoolInfo( 'SCHOOLS_NB' ) > 1 )
 {
 	// More than 1 school, display School column.
 	$notes_LO_columns['SCHOOL'] = _( 'School' );

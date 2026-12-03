@@ -44,6 +44,7 @@ Changes in 13.1
 - Display "No assignments were found." instead of Assignments dropdown in Grades.php
 - CSS calendar: Block select is visible when option is selected in stylesheet.css
 - Fix PHPStan error Result of function PopTable (void) is used in Search.inc.php
+- Fix do not display "School" column if user is a student or if only one school in Portal.php
 
 Changes in 13.0.4
 -----------------
