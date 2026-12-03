@@ -383,51 +383,6 @@ switch ( User( 'PROFILE' ) )
 						AND TABLE_NAME='" . (int) $category['ID'] . "')
 					ORDER BY cp.TITLE,acc.SCHOOL_DATE
 					LIMIT 1000", [ 'SCHOOL_DATE' => '_makeTakeAttendanceLink' ], [ 'COURSE_PERIOD_ID' ] );
-
-					if ( ROSARIO_EXPERIMENTAL ) :
-					$missing_attendance_RET = DBGetPrep( "SELECT cp.COURSE_PERIOD_ID,
-					acc.SCHOOL_DATE,cp.TITLE,:CATEGORY_ID AS CATEGORY_ID,sp.PERIOD_ID
-					FROM attendance_calendar acc
-					JOIN course_periods cp ON cp.SCHOOL_ID=acc.SCHOOL_ID
-					AND cp.CALENDAR_ID=acc.CALENDAR_ID
-					AND cp.SYEAR=:SYEAR
-					JOIN course_period_school_periods cpsp ON cp.COURSE_PERIOD_ID=cpsp.COURSE_PERIOD_ID
-					JOIN school_periods sp ON sp.PERIOD_ID=cpsp.PERIOD_ID
-					JOIN school_marking_periods mp ON cp.MARKING_PERIOD_ID=mp.MARKING_PERIOD_ID
-					AND mp.MP<>'PRO'
-					AND mp.SCHOOL_ID=acc.SCHOOL_ID
-					AND acc.SCHOOL_DATE BETWEEN mp.START_DATE AND mp.END_DATE
-					WHERE acc.SCHOOL_ID=:SCHOOL_ID
-					AND acc.SCHOOL_DATE<CURRENT_DATE
-					AND position(CONCAT(',',:CATEGORY_ID,',') IN cp.DOES_ATTENDANCE)>0
-					AND EXISTS(SELECT 1
-						FROM schedule se
-						WHERE cp.COURSE_PERIOD_ID=se.COURSE_PERIOD_ID
-						AND se.SYEAR=cp.SYEAR
-						AND se.SCHOOL_ID=acc.SCHOOL_ID
-						AND acc.SCHOOL_DATE>=se.START_DATE
-						AND (se.END_DATE IS NULL OR acc.SCHOOL_DATE<=se.END_DATE))
-					AND (sp.BLOCK IS NULL AND position(substring('UMTWHFS' FROM " .
-						( $DatabaseType === 'mysql' ?
-							"DAYOFWEEK(acc.SCHOOL_DATE)" :
-							"cast(extract(DOW FROM acc.SCHOOL_DATE)+1 AS int)" ) .
-						" FOR 1) IN cpsp.DAYS)>0 OR (sp.BLOCK IS NOT NULL AND sp.BLOCK=acc.BLOCK))
-					AND NOT EXISTS(SELECT 1
-						FROM attendance_completed ac
-						WHERE ac.SCHOOL_DATE=acc.SCHOOL_DATE
-						AND ac.STAFF_ID=cp.TEACHER_ID
-						AND ac.PERIOD_ID=cpsp.PERIOD_ID
-						AND TABLE_NAME=:CATEGORY_ID)
-					ORDER BY cp.TITLE,acc.SCHOOL_DATE
-					LIMIT 1000",
-					[
-						'CATEGORY_ID' => (int) $category['ID'],
-						'SYEAR' => UserSyear(),
-						'SCHOOL_ID' => UserSchool(),
-					],
-					[ 'SCHOOL_DATE' => '_makeTakeAttendanceLink' ],
-					[ 'COURSE_PERIOD_ID' ] );
-					endif;
 				}
 
 				if ( $missing_attendance_RET )
