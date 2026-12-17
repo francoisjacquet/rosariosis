@@ -46,6 +46,7 @@ Changes in 13.1
 - Fix PHPStan error Result of function PopTable (void) is used in Search.inc.php
 - Fix do not display "School" column if user is a student or if only one school in Portal.php
 - Security fix #410 Teachers can change their students information via the Comments tab in Student.php, thanks to @adam-palmer
+- Fix PHP8.6 warning unserialize() Error at offset 0 of 0 bytes in Comments.inc.php
 
 Changes in 13.0.4
 -----------------

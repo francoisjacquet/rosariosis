@@ -81,15 +81,18 @@ if ( ! $_REQUEST['modfunc'] )
 		AND SYEAR='" . UserSyear() . "'
 		AND MARKING_PERIOD_ID='" . (int) $comments_MP . "'" );
 
-	// @since 11.0 Move from serialize() to json_encode()
-	$comments_decoded = json_decode( $comments, true );
-
-	if ( json_last_error() !== JSON_ERROR_NONE )
+	if ( $comments )
 	{
-		$comments_decoded = unserialize( $comments );
+		// @since 11.0 Move from serialize() to json_encode()
+		$comments_decoded = json_decode( $comments, true );
+
+		if ( json_last_error() !== JSON_ERROR_NONE )
+		{
+			$comments_decoded = unserialize( $comments );
+		}
 	}
 
-	if ( $comments_decoded )
+	if ( ! empty( $comments_decoded ) )
 	{
 		$comments_HTML = $staff_name = [];
 
