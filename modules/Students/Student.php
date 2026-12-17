@@ -273,9 +273,7 @@ if ( $_REQUEST['modfunc'] === 'update'
 
 			if ( ! empty( $_REQUEST['values'] )
 				&& ! $error
-				&& $_REQUEST['category_id'] === '1'
-				&& User( 'PROFILE' ) !== 'student'
-				&& User( 'PROFILE' ) !== 'parent' )
+				&& $_REQUEST['category_id'] === '1' )
 			{
 				$old_enrollment_RET = DBGet( "SELECT GRADE_ID,START_DATE,END_DATE
 					FROM student_enrollment
