@@ -244,6 +244,26 @@ if ( $_REQUEST['modfunc'] === 'update'
 		// Add Enrollment / Drop dates.
 		AddRequestedDates( 'values' );
 
+		// Security fix #410 Teachers can change their students information via the Comments tab
+		$fields_RET = DBGet( "SELECT ID,CONCAT('CUSTOM_', ID) AS COLUMN_NAME,TYPE
+			FROM custom_fields
+			WHERE CATEGORY_ID='" . (int) $_REQUEST['category_id'] . "'
+			ORDER BY SORT_ORDER IS NULL,SORT_ORDER", [], [ 'COLUMN_NAME' ] );
+
+		$columns_allowed = array_keys( $fields_RET );
+
+		if ( $_REQUEST['category_id'] === '1' )
+		{
+			$columns_allowed = array_merge( $columns_allowed, [
+				'FIRST_NAME',
+				'MIDDLE_NAME',
+				'LAST_NAME',
+				'NAME_SUFFIX',
+				'USERNAME',
+				'PASSWORD',
+			] );
+		}
+
 		if ( UserStudentID() && ! $error )
 		{
 			// Hook.
@@ -251,7 +271,11 @@ if ( $_REQUEST['modfunc'] === 'update'
 
 			// Update enrollment.
 
-			if ( ! empty( $_REQUEST['values'] ) && ! $error )
+			if ( ! empty( $_REQUEST['values'] )
+				&& ! $error
+				&& $_REQUEST['category_id'] === '1'
+				&& User( 'PROFILE' ) !== 'student'
+				&& User( 'PROFILE' ) !== 'parent' )
 			{
 				$old_enrollment_RET = DBGet( "SELECT GRADE_ID,START_DATE,END_DATE
 					FROM student_enrollment
@@ -277,16 +301,20 @@ if ( $_REQUEST['modfunc'] === 'update'
 
 			if ( ! empty( $_REQUEST['students'] ) && ! $error )
 			{
-				$fields_RET = DBGet( "SELECT ID,TYPE
-					FROM custom_fields
-					ORDER BY SORT_ORDER IS NULL,SORT_ORDER", [], [ 'ID' ] );
-
 				$update_columns = [];
 
 				foreach ( (array) $_REQUEST['students'] as $column => $value )
 				{
-					if ( isset( $fields_RET[str_replace( 'CUSTOM_', '', $column )][1]['TYPE'] )
-						&& $fields_RET[str_replace( 'CUSTOM_', '', $column )][1]['TYPE'] == 'numeric'
+					if ( ! in_array( $column, $columns_allowed ) )
+					{
+						$error[] = 'Column not allowed: ' . $column;
+
+						// Security fix #410 Teachers can change their students information via the Comments tab
+						(new RosarioSIS\Functions\Hacking)->log();
+					}
+
+					if ( isset( $fields_RET[ $column ][1]['TYPE'] )
+						&& $fields_RET[ $column ][1]['TYPE'] == 'numeric'
 						&& $value != ''
 						&& ! is_numeric( $value ) )
 					{
@@ -379,14 +407,18 @@ if ( $_REQUEST['modfunc'] === 'update'
 
 				$insert_columns = [ 'STUDENT_ID' => (int) $student_id ];
 
-				$fields_RET = DBGet( "SELECT ID,TYPE
-					FROM custom_fields
-					ORDER BY SORT_ORDER IS NULL,SORT_ORDER", [], [ 'ID' ] );
-
 				foreach ( (array) $_REQUEST['students'] as $column => $value )
 				{
-					if ( isset( $fields_RET[str_replace( 'CUSTOM_', '', $column )][1]['TYPE'] )
-						&& $fields_RET[str_replace( 'CUSTOM_', '', $column )][1]['TYPE'] == 'numeric'
+					if ( ! in_array( $column, $columns_allowed ) )
+					{
+						$error[] = 'Column not allowed: ' . $column;
+
+						// Security fix #410 Teachers can change their students information via the Comments tab
+						(new RosarioSIS\Functions\Hacking)->log();
+					}
+
+					if ( isset( $fields_RET[ $column ][1]['TYPE'] )
+						&& $fields_RET[ $column ][1]['TYPE'] == 'numeric'
 						&& $value != ''
 						&& ! is_numeric( $value ) )
 					{
@@ -456,6 +488,25 @@ if ( $_REQUEST['modfunc'] === 'update'
 		if ( UserStudentID()
 			&& ! empty( $_FILES ) )
 		{
+			foreach ( (array) $_FILES as $input => $file )
+			{
+				if ( mb_strpos( $input, 'students' ) !== 0 )
+				{
+					// Input name must BEGIN with 'students', for example: "studentsCUSTOM_3".
+					continue;
+				}
+
+				$column = str_replace( 'students', '', $input );
+
+				if ( ! in_array( $column, $columns_allowed ) )
+				{
+					$error[] = 'Column not allowed: ' . $column;
+
+					// Security fix #410 Teachers can change their students information via the Comments tab
+					(new RosarioSIS\Functions\Hacking)->log();
+				}
+			}
+
 			$uploaded = FilesUploadUpdate(
 				'students',
 				'students',
@@ -464,7 +515,8 @@ if ( $_REQUEST['modfunc'] === 'update'
 		}
 
 		if ( UserStudentID()
-			&& ! empty( $_FILES['photo']['name'] ) )
+			&& ! empty( $_FILES['photo']['name'] )
+			&& $_REQUEST['category_id'] === '1' )
 		{
 			$new_photo_file = ImageUpload(
 				'photo',

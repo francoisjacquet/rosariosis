@@ -45,6 +45,7 @@ Changes in 13.1
 - CSS calendar: Block select is visible when option is selected in stylesheet.css
 - Fix PHPStan error Result of function PopTable (void) is used in Search.inc.php
 - Fix do not display "School" column if user is a student or if only one school in Portal.php
+- Security fix #410 Teachers can change their students information via the Comments tab in Student.php, thanks to @adam-palmer
 
 Changes in 13.0.4
 -----------------
