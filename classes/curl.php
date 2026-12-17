@@ -62,7 +62,7 @@ class curl {
 			$this->error = 'PHP curl extension must be enabled!';
 			// FJ fix PHP8.4 deprecated passing E_USER_ERROR to trigger_error()
 			throw new \Exception($this->error);
-			return false;
+			return;
 		}
 		// the options of curl should be init here.
 		$this->resetopt();
