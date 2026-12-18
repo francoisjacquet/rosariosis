@@ -256,6 +256,31 @@ if ( $_REQUEST['modfunc'] === 'update'
 			}
 		}
 
+		// Security fix Teachers can change parents information from another tab
+		$fields_RET = DBGet( "SELECT ID,CONCAT('CUSTOM_', ID) AS COLUMN_NAME,TYPE
+			FROM staff_fields
+			WHERE CATEGORY_ID='" . (int) $_REQUEST['category_id'] . "'
+			ORDER BY SORT_ORDER IS NULL,SORT_ORDER", [], [ 'COLUMN_NAME' ] );
+
+		$columns_allowed = array_keys( $fields_RET );
+
+		if ( $_REQUEST['category_id'] === '1' )
+		{
+			$columns_allowed = array_merge( $columns_allowed, [
+				'TITLE',
+				'FIRST_NAME',
+				'MIDDLE_NAME',
+				'LAST_NAME',
+				'NAME_SUFFIX',
+				'USERNAME',
+				'PASSWORD',
+				'EMAIL',
+				'PROFILE',
+				'PROFILE_ID',
+				'SCHOOLS',
+			] );
+		}
+
 		if ( UserStaffID() && ! $error )
 		{
 			// Hook.
@@ -304,16 +329,20 @@ if ( $_REQUEST['modfunc'] === 'update'
 
 			if ( ! empty( $_REQUEST['staff'] ) && ! $error )
 			{
-				$fields_RET = DBGet( "SELECT ID,TYPE
-					FROM staff_fields
-					ORDER BY SORT_ORDER IS NULL,SORT_ORDER", [], [ 'ID' ] );
-
 				$update_columns = [];
 
 				foreach ( (array) $_REQUEST['staff'] as $column => $value )
 				{
-					if ( isset( $fields_RET[str_replace( 'CUSTOM_', '', $column )][1]['TYPE'] )
-						&& $fields_RET[str_replace( 'CUSTOM_', '', $column )][1]['TYPE'] == 'numeric'
+					if ( ! in_array( $column, $columns_allowed ) )
+					{
+						$error[] = 'Column not allowed: ' . $column;
+
+						// Security fix Teachers can change parents information from another tab
+						(new RosarioSIS\Functions\Hacking)->log();
+					}
+
+					if ( isset( $fields_RET[ $column ][1]['TYPE'] )
+						&& $fields_RET[ $column ][1]['TYPE'] == 'numeric'
 						&& $value != ''
 						&& ! is_numeric( $value ) )
 					{
@@ -403,14 +432,18 @@ if ( $_REQUEST['modfunc'] === 'update'
 			{
 				$insert_columns = [ 'SYEAR' => UserSyear() ];
 
-				$fields_RET = DBGet( "SELECT ID,TYPE
-					FROM staff_fields
-					ORDER BY SORT_ORDER IS NULL,SORT_ORDER", [], [ 'ID' ] );
-
 				foreach ( (array) $_REQUEST['staff'] as $column => $value )
 				{
-					if ( isset( $fields_RET[str_replace( 'CUSTOM_', '', $column )][1]['TYPE'] )
-						&& $fields_RET[str_replace( 'CUSTOM_', '', $column )][1]['TYPE'] == 'numeric'
+					if ( ! in_array( $column, $columns_allowed ) )
+					{
+						$error[] = 'Column not allowed: ' . $column;
+
+						// Security fix Teachers can change parents information from another tab
+						(new RosarioSIS\Functions\Hacking)->log();
+					}
+
+					if ( isset( $fields_RET[ $column ][1]['TYPE'] )
+						&& $fields_RET[ $column ][1]['TYPE'] == 'numeric'
 						&& $value != ''
 						&& ! is_numeric( $value ) )
 					{
@@ -460,6 +493,25 @@ if ( $_REQUEST['modfunc'] === 'update'
 		if ( UserStaffID()
 			&& ! empty( $_FILES ) )
 		{
+			foreach ( (array) $_FILES as $input => $file )
+			{
+				if ( mb_strpos( $input, 'staff' ) !== 0 )
+				{
+					// Input name must BEGIN with 'staff', for example: "staffCUSTOM_3".
+					continue;
+				}
+
+				$column = str_replace( 'staff', '', $input );
+
+				if ( ! in_array( $column, $columns_allowed ) )
+				{
+					$error[] = 'Column not allowed: ' . $column;
+
+					// Security fix Teachers can change parents information from another tab
+					(new RosarioSIS\Functions\Hacking)->log();
+				}
+			}
+
 			$uploaded = FilesUploadUpdate(
 				'staff',
 				'staff',
@@ -468,7 +520,8 @@ if ( $_REQUEST['modfunc'] === 'update'
 		}
 
 		if ( UserStaffID()
-			&& ! empty( $_FILES['photo']['name'] ) )
+			&& ! empty( $_FILES['photo']['name'] )
+			&& $_REQUEST['category_id'] === '1' )
 		{
 			$new_photo_file = ImageUpload(
 				'photo',
