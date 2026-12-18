@@ -104,7 +104,7 @@ Do not forget to add the `.utf8` suffix to the locale code.
 | sl_SI | Slovenian (Slovenia)          | 76%       | AT group            |
 | sq_AL | Albanian (Albania)            | 33%       |                     |
 | sr_RS | Serbian (Cyrillic, Bosnia)    | 33%       |                     |
-| sv_SE | Swedish (Sweden)              | 33%       |                     |
+| sv_SE | Swedish (Sweden)              | **100%**  | Claes Norin         |
 | th_TH | Thai (Thailand)               | 33%       |                     |
 | tr_TR | Turkish (Turkey)              | **98%***  | Georgios Katakalos  |
 | uk_UA | Ukrainian (Ukraine)           | **99%***  | Aleksey             |
