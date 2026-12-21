@@ -69,6 +69,8 @@ if ( $_REQUEST['modfunc'] === 'save'
 
 							$insert_count = 0;
 
+							$error_students = [];
+
 							foreach ( (array) $_REQUEST['student'] as $student_id )
 							{
 								if ( ! empty( $current_RET[ $student_id ] ) )

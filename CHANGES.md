@@ -49,6 +49,7 @@ Changes in 13.1
 - Fix PHP8.6 warning unserialize() Error at offset 0 of 0 bytes in Comments.inc.php
 - Security fix Teachers can change parents information from another tab in User.php
 - Fix update ProgramConfig() when same item name shared among various programs in Config.fnc.php
+- Fix reset list of students already scheduled into course when various courses to add in MassSchedule.php
 
 Changes in 13.0.4
 -----------------
