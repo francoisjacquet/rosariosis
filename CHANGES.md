@@ -48,6 +48,7 @@ Changes in 13.1
 - Security fix #410 Teachers can change their students information via the Comments tab in Student.php, thanks to @adam-palmer
 - Fix PHP8.6 warning unserialize() Error at offset 0 of 0 bytes in Comments.inc.php
 - Security fix Teachers can change parents information from another tab in User.php
+- Fix update ProgramConfig() when same item name shared among various programs in Config.fnc.php
 
 Changes in 13.0.4
 -----------------

@@ -137,8 +137,8 @@ function ProgramConfig( $program, $item = 'all', $value = null )
 
 			DBUpsert(
 				'program_config',
-				[ 'VALUE' => $value, 'PROGRAM' => $program ],
-				[ 'TITLE' => $item, 'SYEAR' => UserSyear(), 'SCHOOL_ID' => UserSchool() ],
+				[ 'VALUE' => $value ],
+				[ 'PROGRAM' => $program, 'TITLE' => (string) $item, 'SYEAR' => UserSyear(), 'SCHOOL_ID' => UserSchool() ],
 				$mode
 			);
 
