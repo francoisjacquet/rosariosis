@@ -56,11 +56,13 @@ function DeletePrompt( $title, $action = 'Delete', $remove_modfunc_on_cancel = t
 
 		PopTable( 'header', _( 'Confirm' ) . ( mb_strpos( $action, ' ' ) === false ? ' ' . $action : '' ) );
 
-		$onclick_ajax_link = $js = '';
+		$onclick_ajax_link = $class = $js = '';
 
 		if ( ! $remove_modfunc_on_cancel )
 		{
-			$onclick_ajax_link = ' class="onclick-ajax-link" data-link="' . $PHP_tmp_SELF_cancel . '"';
+			$onclick_ajax_link = ' data-link="' . $PHP_tmp_SELF_cancel . '"';
+
+			$class = ' onclick-ajax-link';
 		}
 		else
 		{
@@ -72,8 +74,8 @@ function DeletePrompt( $title, $action = 'Delete', $remove_modfunc_on_cancel = t
 			'<h4>' . sprintf( _( 'Are you sure you want to %s that %s?' ), $action, $title ) . '</h4>
 			<form action="' . $PHP_tmp_SELF . '" method="POST">' .
 				SubmitButton( _( 'OK' ), 'delete_ok', '' ) .
-				'<input type="button" name="delete_cancel" class="button-primary button-prompt-cancel" value="' .
-				AttrEscape( _( 'Cancel' ) ) . '"' . $onclick_ajax_link . '>
+				'<input type="button" name="delete_cancel" class="button-primary button-prompt-cancel' . AttrEscape( $class ) .
+				'" value="' . AttrEscape( _( 'Cancel' ) ) . '"' . $onclick_ajax_link . '>
 			</form>
 		</div><br>' . $js;
 
