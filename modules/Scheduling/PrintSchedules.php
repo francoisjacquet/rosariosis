@@ -138,7 +138,7 @@ if ( $_REQUEST['modfunc'] === 'save' )
 			}
 			else
 			{
-				if ( isset( $_REQUEST['horizontalFormat'] ) )
+				if ( ! empty( $_REQUEST['horizontalFormat'] ) )
 				{
 					$_SESSION['orientation'] = 'landscape';
 				}
@@ -292,7 +292,7 @@ if ( $_REQUEST['modfunc'] === 'save' )
 			}
 			else
 			{
-				if ( isset( $_REQUEST['horizontalFormat'] ) )
+				if ( ! empty( $_REQUEST['horizontalFormat'] ) )
 				{
 					$_SESSION['orientation'] = 'landscape';
 				}

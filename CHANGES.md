@@ -51,6 +51,7 @@ Changes in 13.1
 - Fix update ProgramConfig() when same item name shared among various programs in Config.fnc.php
 - Fix reset list of students already scheduled into course when various courses to add in MassSchedule.php
 - Fix regression since 12.5 DeletePrompt() Cancel button not working when $remove_modfunc_on_cancel param is false in Prompts.php
+- Fix print schedules in "Horizontal Format" in PrintSchedules.php
 
 Changes in 13.0.4
 -----------------
