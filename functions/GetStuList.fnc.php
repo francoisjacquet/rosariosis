@@ -509,6 +509,8 @@ function GetStuList( &$extra = [] )
 
 			$extra['MPTable'] = issetVal( $extra['MPTable'], '' );
 
+			$all_mp = GetAllMP( $extra['MPTable'], $extra['MP'] );
+
 			// Normal SELECT.
 			if ( ! $is_select_only )
 			{
@@ -535,7 +537,7 @@ function GetStuList( &$extra = [] )
 							"('" . $extra['DATE'] . "'>=ss.START_DATE
 								AND (ss.END_DATE IS NULL
 									OR '" . $extra['DATE'] . "'<=ss.END_DATE))
-							AND ss.MARKING_PERIOD_ID IN (" . GetAllMP( $extra['MPTable'], $extra['MP'] ) . ")",
+							AND ss.MARKING_PERIOD_ID IN (" . ( $all_mp ? $all_mp : '0' ) . ")",
 							'TRUE',
 							$active,
 							$inactive
@@ -561,7 +563,7 @@ function GetStuList( &$extra = [] )
 			else
 			{
 				// Active / Scheduled Students.
-				$sql .= " AND ss.MARKING_PERIOD_ID IN (" . GetAllMP( $extra['MPTable'], $extra['MP'] ) . ")
+				$sql .= " AND ss.MARKING_PERIOD_ID IN (" . ( $all_mp ? $all_mp : '0' ) . ")
 					AND ('" . $extra['DATE'] . "'>=ss.START_DATE
 						AND ('" . $extra['DATE'] . "'<=ss.END_DATE
 							OR ss.END_DATE IS NULL))";
