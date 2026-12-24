@@ -2202,16 +2202,31 @@ INSERT INTO address VALUES (0, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, N
 
 
 --
--- Data for Name: attendance_calendar; Type: TABLE DATA; Schema: public; Owner: rosariosis
---
-
-
-
---
 -- Data for Name: attendance_calendars; Type: TABLE DATA; Schema: public; Owner: rosariosis
 --
 
 INSERT INTO attendance_calendars VALUES (1, 'Main', 2026, NEXTVAL('attendance_calendars_calendar_id_seq'), 'Y', NULL);
+
+
+
+--
+-- Data for Name: attendance_calendar; Type: TABLE DATA; Schema: public; Owner: rosariosis
+--
+-- @since 13.1 SQL add working days to Main calendar
+--
+
+INSERT INTO attendance_calendar (syear, school_id, school_date, minutes, calendar_id)
+SELECT SYEAR, 1, WORKING_DAY::date, 999, 1
+FROM SCHOOLS,
+    GENERATE_SERIES(
+        (SELECT START_DATE FROM school_marking_periods WHERE MP='FY' LIMIT 1),
+        (SELECT END_DATE FROM school_marking_periods WHERE MP='FY' LIMIT 1),
+        '1 day'
+    ) AS WORKING_DAY
+WHERE EXTRACT(ISODOW FROM WORKING_DAY::date) % 7 != 6
+AND EXTRACT(ISODOW FROM WORKING_DAY::date) % 7 != 0
+AND ID=1;
+
 
 
 --

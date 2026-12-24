@@ -53,6 +53,7 @@ Changes in 13.1
 - Fix regression since 12.5 DeletePrompt() Cancel button not working when $remove_modfunc_on_cancel param is false in Prompts.php
 - Fix print schedules in "Horizontal Format" in PrintSchedules.php
 - Fix rare SQL error when User MP was just deleted in GetStuList.fnc.php
+- SQL add working days to Main calendar in rosariosis.sql & rosariosis_mysql.sql
 
 Changes in 13.0.4
 -----------------

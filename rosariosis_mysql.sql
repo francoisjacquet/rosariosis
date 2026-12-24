@@ -2227,16 +2227,34 @@ INSERT INTO address VALUES (0, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, N
 
 
 --
--- Data for Name: attendance_calendar; Type: TABLE DATA;
---
-
-
-
---
 -- Data for Name: attendance_calendars; Type: TABLE DATA;
 --
 
 INSERT INTO attendance_calendars VALUES (1, 'Main', 2026, NULL, 'Y', NULL, CURRENT_TIMESTAMP, NULL);
+
+
+
+--
+-- Data for Name: attendance_calendar; Type: TABLE DATA;
+--
+-- @since 13.1 SQL add working days to Main calendar
+--
+
+INSERT INTO attendance_calendar (syear, school_id, school_date, minutes, calendar_id)
+SELECT SYEAR, 1, a.WORKING_DAY, 999, 1
+FROM schools,(
+    select CURRENT_DATE + INTERVAL 365 DAY - INTERVAL (a.a + (10 * b.a) + (100 * c.a) + (1000 * d.a) ) DAY as WORKING_DAY
+    from (select 0 as a union all select 1 union all select 2 union all select 3 union all select 4 union all select 5 union all select 6 union all select 7 union all select 8 union all select 9) as a
+    cross join (select 0 as a union all select 1 union all select 2 union all select 3 union all select 4 union all select 5 union all select 6 union all select 7 union all select 8 union all select 9) as b
+    cross join (select 0 as a union all select 1 union all select 2 union all select 3 union all select 4 union all select 5 union all select 6 union all select 7 union all select 8 union all select 9) as c
+    cross join (select 0 as a union all select 1 union all select 2 union all select 3 union all select 4 union all select 5 union all select 6 union all select 7 union all select 8 union all select 9) as d
+) a
+WHERE a.WORKING_DAY BETWEEN (SELECT START_DATE FROM school_marking_periods WHERE MP='FY' LIMIT 1)
+AND (SELECT END_DATE FROM school_marking_periods WHERE MP='FY' LIMIT 1)
+AND DAYOFWEEK(a.WORKING_DAY) != 1
+AND DAYOFWEEK(a.WORKING_DAY) != 7
+AND ID=1;
+
 
 
 --
