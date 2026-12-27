@@ -26,7 +26,7 @@ if ( isset( $_POST['email'] )
 	else
 	{
 		// SQL Handle case when multiple users have same email: order by Failed Login.
-		$user_RET = DBGet( "SELECT STAFF_ID AS ID,EMAIL,USERNAME,'staff' AS USER_TYPE
+		$user_RET = DBGet( "SELECT STAFF_ID AS ID,EMAIL,USERNAME,PASSWORD,'staff' AS USER_TYPE
 			FROM staff
 			WHERE LOWER(EMAIL)=LOWER('" . $_REQUEST['email'] . "')
 			AND SYEAR='" . Config( 'SYEAR' ) . "'
@@ -40,7 +40,7 @@ if ( isset( $_POST['email'] )
 				'USERNAME' : 'CUSTOM_' . (int) Config( 'STUDENTS_EMAIL_FIELD' );
 
 			// SQL Handle case when multiple users have same email: order by Failed Login.
-			$user_RET = DBGet( "SELECT s.STUDENT_ID AS ID,s.USERNAME,'student' AS USER_TYPE,
+			$user_RET = DBGet( "SELECT s.STUDENT_ID AS ID,s.USERNAME,s.PASSWORD,'student' AS USER_TYPE,
 				s." . DBEscapeIdentifier( $email_field ) . " AS EMAIL
 				FROM students s,student_enrollment ssm
 				WHERE LOWER(s." . DBEscapeIdentifier( $email_field ) . ")=LOWER('" . $_REQUEST['email'] . "')
@@ -64,7 +64,15 @@ if ( isset( $_POST['email'] )
 		{
 			if ( ROSARIO_DEBUG )
 			{
-				$error[] = 'No username with this account were found.';
+				$error[] = 'No username found for this account.';
+			}
+		}
+		elseif ( ! $user_RET[1]['PASSWORD'] )
+		{
+			if ( ROSARIO_DEBUG )
+			{
+				// Security fix #412 Forbid password reset when accounts has no password
+				$error[] = 'No password found for this account.';
 			}
 		}
 		else
@@ -100,13 +108,14 @@ if ( isset( $_POST['email'] )
 
 // Password reset form.
 if ( ! empty( $_REQUEST['h'] )
-	&& mb_substr( $_REQUEST['h'], 0, 1 ) === '$' )
+	&& mb_substr( $_REQUEST['h'], 0, 1 ) === '$'
+	// Security fix #412 Forbid choosing the cost of the hash (rounds).
+	&& mb_strpos( $_REQUEST['h'], '$rounds=' ) === false )
 {
 	// Select Staff where last login > now.
-	$staff_RET = DBGet( "SELECT STAFF_ID AS ID, USERNAME, PASSWORD, EMAIL,
-		" . DisplayNameSQL() . " AS FULL_NAME, LAST_LOGIN, PROFILE_ID
+	$staff_RET = DBGet( "SELECT STAFF_ID AS ID,USERNAME,PASSWORD,EMAIL,PROFILE_ID
 		FROM staff
-		WHERE LAST_LOGIN > CURRENT_TIMESTAMP
+		WHERE LAST_LOGIN>CURRENT_TIMESTAMP
 		AND SYEAR='" . Config( 'SYEAR' ) . "'" );
 
 	$student_RET = [];
@@ -140,11 +149,8 @@ if ( ! empty( $_REQUEST['h'] )
 
 		foreach ( (array) $staff_RET as $staff )
 		{
-			// Generate plain hash from user ID, username, name, password, email & last login.
-			$plain_hash = $staff['ID'] . $staff['USERNAME'] . $staff['FULL_NAME'] .
-				$staff['PASSWORD'] . $staff['EMAIL'] . $staff['LAST_LOGIN'];
-
-			if ( match_password( $_REQUEST['h'], $plain_hash ) )
+			// Security fix #412 Match hash against user password.
+			if ( match_password( $_REQUEST['h'], $staff['PASSWORD'] ) )
 			{
 				$hash_matched = true;
 
@@ -166,11 +172,8 @@ if ( ! empty( $_REQUEST['h'] )
 
 		foreach ( (array) $student_RET as $student )
 		{
-			// Generate plain hash from user ID, username, name, password, email & last login.
-			$plain_hash = $student['ID'] . $student['USERNAME'] . $student['FULL_NAME'] .
-				$student['PASSWORD'] . $student['EMAIL'] . $student['LAST_LOGIN'];
-
-			if ( match_password( $_REQUEST['h'], $plain_hash ) )
+			// Match hash against user password.
+			if ( match_password( $_REQUEST['h'], $student['PASSWORD'] ) )
 			{
 				$hash_matched = true;
 
@@ -325,7 +328,7 @@ function _sendPasswordResetEmail( $user_id, $user_type, $email )
 
 		$name = $staff_RET[1]['FULL_NAME'];
 
-		$password = $staff_RET[1]['PASSWORD']; // Can be NULL!
+		$password = $staff_RET[1]['PASSWORD'];
 	}
 	elseif ( $user_type === 'student' )
 	{
@@ -344,7 +347,7 @@ function _sendPasswordResetEmail( $user_id, $user_type, $email )
 
 		$name = $student_RET[1]['FULL_NAME'];
 
-		$password = $student_RET[1]['PASSWORD']; // Can be NULL!
+		$password = $student_RET[1]['PASSWORD'];
 	}
 
 	if ( ! filter_var( $email, FILTER_VALIDATE_EMAIL )
@@ -357,8 +360,8 @@ function _sendPasswordResetEmail( $user_id, $user_type, $email )
 	$last_login = DBGetOne( "SELECT
 		CAST(CURRENT_TIMESTAMP + INTERVAL " . ( $DatabaseType === 'mysql' ? '2 hour' : "'2 hour'" ) . " AS char(19)) AS LAST_LOGIN" );
 
-	// Generate hash from user ID, username, name, password, email & last login.
-	$hash = encrypt_password( $user_id . $username . $name . $password . $email . $last_login );
+	// Generate hash from user password.
+	$hash = encrypt_password( $password );
 
 	// Generate link.
 	$link = RosarioURL( 'script' ) . '?h=' . $hash;
