@@ -108,12 +108,11 @@ if ( isset( $_POST['email'] )
 
 // Password reset form.
 if ( ! empty( $_REQUEST['h'] )
-	&& mb_substr( $_REQUEST['h'], 0, 1 ) === '$'
 	// Security fix #412 Forbid choosing the cost of the hash (rounds).
-	&& mb_strpos( $_REQUEST['h'], '$rounds=' ) === false )
+	&& ! password_needs_rehash( $_REQUEST['h'], PASSWORD_BCRYPT ) )
 {
 	// Select Staff where last login > now.
-	$staff_RET = DBGet( "SELECT STAFF_ID AS ID,USERNAME,PASSWORD,EMAIL,PROFILE_ID
+	$staff_RET = DBGet( "SELECT STAFF_ID AS ID,USERNAME,PASSWORD,EMAIL,PROFILE_ID,LAST_LOGIN
 		FROM staff
 		WHERE LAST_LOGIN>CURRENT_TIMESTAMP
 		AND SYEAR='" . Config( 'SYEAR' ) . "'" );
@@ -149,8 +148,10 @@ if ( ! empty( $_REQUEST['h'] )
 
 		foreach ( (array) $staff_RET as $staff )
 		{
-			// Security fix #412 Match hash against user password.
-			if ( match_password( $_REQUEST['h'], $staff['PASSWORD'] ) )
+			// Security fix #412 Match hash against last login + user password.
+			$plain_hash = $staff['LAST_LOGIN'] . $staff['PASSWORD'];
+
+			if ( match_password( $_REQUEST['h'], $plain_hash ) )
 			{
 				$hash_matched = true;
 
@@ -172,8 +173,10 @@ if ( ! empty( $_REQUEST['h'] )
 
 		foreach ( (array) $student_RET as $student )
 		{
-			// Match hash against user password.
-			if ( match_password( $_REQUEST['h'], $student['PASSWORD'] ) )
+			// Match hash against last login + user password.
+			$plain_hash = $student['LAST_LOGIN'] . $student['PASSWORD'];
+
+			if ( match_password( $_REQUEST['h'], $plain_hash ) )
 			{
 				$hash_matched = true;
 
@@ -360,8 +363,8 @@ function _sendPasswordResetEmail( $user_id, $user_type, $email )
 	$last_login = DBGetOne( "SELECT
 		CAST(CURRENT_TIMESTAMP + INTERVAL " . ( $DatabaseType === 'mysql' ? '2 hour' : "'2 hour'" ) . " AS char(19)) AS LAST_LOGIN" );
 
-	// Generate hash from user password.
-	$hash = encrypt_password( $password );
+	// Generate hash from last login + user password.
+	$hash = encrypt_password( $last_login . $password );
 
 	// Generate link.
 	$link = RosarioURL( 'script' ) . '?h=' . $hash;
