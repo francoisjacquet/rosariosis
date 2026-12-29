@@ -11,13 +11,13 @@ RosarioSIS ha sido probado en:
 - Windows 10 con Apache 2.4.58, MariaDB 10.4.32, y PHP 8.1.25
 - macOS Monterey con Apache 2.4.54, Postgres 14.4, y PHP 8.0.21
 - Ubuntu 24.04 con Apache 2.4.52, MySQL 8.0.41, y PHP 5.6.40
-- Ubuntu 22.04 con Apache 2.4.57, Postgres 14.9, y PHP 8.1.2
-- Debian Bookworm con Apache 2.4.57, Postgres 15.5, MariaDB 10.11.4, y PHP 8.3.10
+- Ubuntu 24.04 con Apache 2.4.58, Postgres 16.16, y PHP 8.3.38
+- Debian Trixie con Apache 2.4.72, Postgres 17.12, MariaDB 11.8.10, y PHP 8.6.1
 - Shared hosting con cPanel, nginx, Postgres 9.2, y PHP 7.2
 - a traves de Mozilla Firefox y Google Chrome
 - con BrowserStack para la compatibilidad de navegadores (no compatible con Internet Explorer)
 
-Requerimientos mínimos: [PHP](https://www.php.net/supported-versions.php) 5.5.9 & [PostgreSQL](https://www.postgresql.org/support/versioning/) 9.2 or [MySQL](https://en.wikipedia.org/wiki/MySQL#Release_history) 5.6/[MariaDB](https://mariadb.com/kb/en/mariadb-releases/)
+Requerimientos mínimos: [PHP](https://www.php.net/supported-versions.php) 5.5.9 y [PostgreSQL](https://www.postgresql.org/support/versioning/) 9.2 or [MySQL](https://en.wikipedia.org/wiki/MySQL#Release_history) 5.6/[MariaDB](https://mariadb.com/kb/en/mariadb-releases/)
 
 Instrucciones de instalación:
 
@@ -53,7 +53,7 @@ Descomprima la [última versión](https://www.rosariosis.org/es/download/) de Ro
 - `$DatabasePort` Número de puerto para acceder a la base de datos. Por defecto: 5432 para PostgreSQL y 3306 para MySQL.
 - `$RosarioErrorsAddress` Dirección de email para los errores (PHP fatal, base de datos, intentos de pirateo).
 - `$Timezone` Zona horaria usada por la funciones de fecha y tiempo. [Listado de zonas horarias admitidas](http://php.net/manual/es/timezones.php).
-- `$TrustedProxies` Proxy de confianza. Lista de dirrecciones de IP o rangos CIDR (separados por comas). A definir si RosarioSIS está detras de un proxy reverso o un equilibrador de carga.
+- `$TrustedProxies` Proxy de confianza. Lista de direcciones de IP o rangos CIDR (separados por comas). A definir si RosarioSIS está detras de un proxy reverso o un equilibrador de carga.
 - `$RosarioPath` Camino completo hacia la instalación de RosarioSIS.
 - `$StudentPicturesPath` Camino hacia las fotos de los estudiantes.
 - `$UserPicturesPath` Camino hacia las fotos de los usuarios.
@@ -64,7 +64,7 @@ Descomprima la [última versión](https://www.rosariosis.org/es/download/) de Ro
 - `define( 'ROSARIO_POST_MAX_SIZE_LIMIT', 16 * 1024 * 1024 );` Limitar el tamaño de `$_POST` (16MB por defecto). Detalles [acá](https://gitlab.com/francoisjacquet/rosariosis/-/blob/mobile/Warehouse.php#L322).
 - `define( 'ROSARIO_DEBUG', true );` Modo debug activado.
 - `define( 'ROSARIO_DISABLE_ADDON_UPLOAD', true );` Desactivar el upload de complementos (módulos y plugins).
-- `define( 'ROSARIO_DISABLE_ADDON_DELETE', true );` Desactivar la posibilidad de eliminar complementos (modules & plugins).
+- `define( 'ROSARIO_DISABLE_ADDON_DELETE', true );` Desactivar la posibilidad de eliminar complementos (módulos y plugins).
 - `define( 'ROSARIO_DISABLE_USAGE_STATISTICS', true );` Desactivar la colecta de estadísticas de uso.
 
 
@@ -87,13 +87,13 @@ postgres=# CREATE USER rosariosis_user WITH PASSWORD 'rosariosis_user_password';
 ```bash
 postgres=# CREATE DATABASE rosariosis_db WITH ENCODING 'UTF8' OWNER rosariosis_user;
 ```
-4. Salga de PostgreSQL:
+4. Sal de PostgreSQL:
 ```bash
 postgres=# \q
 ```
 
 También, el archivo [`pg_hba.conf`](http://www.postgresql.org/docs/current/static/auth-pg-hba-conf.html) puede ser editado para activar la conexión de usuarios con contraseña (`md5`):
-```
+```bash
 # "local" is for Unix domain socket connections only
 local   all             all                                     md5
 ```
@@ -123,7 +123,7 @@ mysql> CREATE USER 'rosariosis_user'@'localhost' IDENTIFIED BY 'rosariosis_user_
 mysql> CREATE DATABASE rosariosis_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
 mysql> GRANT ALL PRIVILEGES ON rosariosis_db.* TO 'rosariosis_user'@'localhost';
 ```
-5. Salga de MySQL:
+5. Sal de MySQL:
 ```bash
 mysql> \q
 ```

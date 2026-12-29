@@ -4,20 +4,20 @@
 
 RosarioSIS est une application web qui dépend d'un serveur web, du langage de script PHP et d'un serveur de base de données PostgreSQL ou MySQL/MariaDB.
 
-Pour que RosarioSIS fonctionne, vous devrez d'abord avoir votre serveur web, PostgreSQL (ou MySQL/MariaDB) et PHP (extensions `pgsql`, `mysqli`, `pdo`, `gettext`, `intl`, `mbstring`, `gd`, `curl`, `xml` & `zip` incluses) en état de marche. L'installation et la configuration des ces derniers varie selon votre système d'exploitation aussi ne seront-elles pas couvertes ici.
+Pour que RosarioSIS fonctionne, vous devrez d'abord avoir votre serveur web, PostgreSQL (ou MySQL/MariaDB) et PHP (extensions `pgsql`, `mysqli`, `pdo`, `gettext`, `intl`, `mbstring`, `gd`, `curl`, `xml` et `zip` incluses) en état de marche. L'installation et la configuration des ces derniers varie selon votre système d'exploitation aussi ne seront-elles pas couvertes ici.
 
 RosarioSIS a été testé sur:
 
 - Windows 10 avec Apache 2.4.58, MariaDB 10.4.32, et PHP 8.1.25
 - macOS Monterey avec Apache 2.4.54, Postgres 14.4, et PHP 8.0.21
 - Ubuntu 24.04 avec Apache 2.4.52, MySQL 8.0.41, et PHP 5.6.40
-- Ubuntu 22.04 avec Apache 2.4.57, Postgres 14.9, et PHP 8.1.2
-- Debian Bookworm avec Apache 2.4.57, Postgres 15.5, MariaDB 10.11.4, et PHP 8.3.10
+- Ubuntu 24.04 avec Apache 2.4.58, Postgres 16.16, et PHP 8.3.38
+- Debian Trixie avec Apache 2.4.72, Postgres 17.12, MariaDB 11.8.10, et PHP 8.6.1
 - Hébergement mutualisé avec cPanel, nginx, Postgres 9.2, et PHP 7.2
 - à travers Mozilla Firefox et Google Chrome
 - à travers BrowserStack pour la compatibilité navigateurs (incompatible avec Internet Explorer)
 
-Minimum requis: [PHP](https://www.php.net/supported-versions.php) 5.5.9 & [PostgreSQL](https://www.postgresql.org/support/versioning/) 9.2 or [MySQL](https://en.wikipedia.org/wiki/MySQL#Release_history) 5.6/[MariaDB](https://mariadb.com/kb/en/mariadb-releases/)
+Minimum requis: [PHP](https://www.php.net/supported-versions.php) 5.5.9 et [PostgreSQL](https://www.postgresql.org/support/versioning/) 9.2 or [MySQL](https://en.wikipedia.org/wiki/MySQL#Release_history) 5.6/[MariaDB](https://mariadb.com/kb/en/mariadb-releases/)
 
 Instructions d'installation pour:
 
@@ -36,7 +36,7 @@ Installer le paquet
 
 Décompressez la [dernière version](https://www.rosariosis.org/fr/download/) de RosarioSIS, ou bien clonez le dépôt git (et faites le checkout du tag de la [dernière version](https://gitlab.com/francoisjacquet/rosariosis/-/releases)) dans un répertoire accessible depuis le navigateur. Éditez le fichier `config.inc.sample.php` afin de régler les variables de configuration et renommez-le `config.inc.php`.
 
-- `$DatabaseType` Type du serveur de base de données: mysql ou postgresql.
+- `$DatabaseType` Type du serveur de base de données : mysql ou postgresql.
 - `$DatabaseServer` Nom de l'hôte ou IP du serveur de base de données.
 - `$DatabaseUsername` Nom d'utilisateur pour se connecter à la base de données.
 - `$DatabasePassword` Mot de passe pour se connecter à la base de données.
@@ -64,7 +64,7 @@ Décompressez la [dernière version](https://www.rosariosis.org/fr/download/) de
 - `define( 'ROSARIO_POST_MAX_SIZE_LIMIT', 16 * 1024 * 1024 );` Limiter la taille de `$_POST` (16MB par défaut). Détails [ici](https://gitlab.com/francoisjacquet/rosariosis/-/blob/mobile/Warehouse.php#L322).
 - `define( 'ROSARIO_DEBUG', true );` Mode debug activé.
 - `define( 'ROSARIO_DISABLE_ADDON_UPLOAD', true );` Désactiver l'upload de compléments (modules et plugins).
-- `define( 'ROSARIO_DISABLE_ADDON_DELETE', true );` Désactiver la possibilité de supprimer les compléments (modules & plugins).
+- `define( 'ROSARIO_DISABLE_ADDON_DELETE', true );` Désactiver la possibilité de supprimer les compléments (modules et plugins).
 - `define( 'ROSARIO_DISABLE_USAGE_STATISTICS', true );` Désactiver la collecte de statistiques d'usage.
 
 
@@ -93,7 +93,7 @@ postgres=# \q
 ```
 
 Aussi, vous devrez peut-être éditer le fichier [`pg_hba.conf`](http://www.postgresql.org/docs/current/static/auth-pg-hba-conf.html) afin d'autoriser la connexion d'utilisateur par mot de passe (`md5`):
-```
+```bash
 # "local" is for Unix domain socket connections only
 local   all             all                                     md5
 ```

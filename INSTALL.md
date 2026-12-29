@@ -11,8 +11,8 @@ RosarioSIS was tested on:
 - Windows 10 with Apache 2.4.58, MariaDB 10.4.32, and PHP 8.1.25
 - macOS Monterey with Apache 2.4.54, Postgres 14.4, and PHP 8.0.21
 - Ubuntu 24.04 with Apache 2.4.52, MySQL 8.0.41, and PHP 5.6.40
-- Ubuntu 22.04 with Apache 2.4.57, Postgres 14.9, and PHP 8.1.2
-- Debian Bookworm with Apache 2.4.57, Postgres 15.5, MariaDB 10.11.4, and PHP 8.3.10
+- Ubuntu 24.04 with Apache 2.4.58, Postgres 16.16, and PHP 8.3.38
+- Debian Trixie with Apache 2.4.72, Postgres 17.12, MariaDB 11.8.10, and PHP 8.6.1
 - Shared hosting with cPanel, nginx, Postgres 9.2, and PHP 7.2
 - through Mozilla Firefox and Google Chrome
 - through BrowserStack for cross-browser compatibility (not compatible with Internet Explorer)
@@ -51,7 +51,7 @@ Unzip the [latest version](https://www.rosariosis.org/download/) of RosarioSIS, 
 #### Optional variables
 
 - `$DatabasePort` Port number to access the database server. Default is 5432 for PostgreSQL & 3306 for MySQL.
-- `$RosarioErrorsAddress` Email address to receive errors (PHP fatal, database, hacking).
+- `$RosarioErrorsAddress` Email address to receive errors (PHP fatal, database, hacking attempts).
 - `$Timezone` Default time zone used by date/time functions. [List of Supported Timezones](http://php.net/manual/en/timezones.php).
 - `$TrustedProxies` Trusted proxies. List of IP addresses or CIDR ranges (comma separated values). Set it if RosarioSIS is behind a reverse proxy or load balancer.
 - `$RosarioPath` Full path to RosarioSIS installation.
@@ -87,13 +87,13 @@ postgres=# CREATE USER rosariosis_user WITH PASSWORD 'rosariosis_user_password';
 ```bash
 postgres=# CREATE DATABASE rosariosis_db WITH ENCODING 'UTF8' OWNER rosariosis_user;
 ```
-4. Logout of PostgreSQL:
+4. Log out of PostgreSQL:
 ```bash
 postgres=# \q
 ```
 
 Also, the [`pg_hba.conf`](http://www.postgresql.org/docs/current/static/auth-pg-hba-conf.html) file may have to be altered to enable password (`md5`) peer authentication:
-```
+```bash
 # "local" is for Unix domain socket connections only
 local   all             all                                     md5
 ```
@@ -123,7 +123,7 @@ mysql> CREATE USER 'rosariosis_user'@'localhost' IDENTIFIED BY 'rosariosis_user_
 mysql> CREATE DATABASE rosariosis_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
 mysql> GRANT ALL PRIVILEGES ON rosariosis_db.* TO 'rosariosis_user'@'localhost';
 ```
-5. Logout of MySQL:
+5. Log out of MySQL:
 ```bash
 mysql> \q
 ```
