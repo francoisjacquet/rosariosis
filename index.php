@@ -496,7 +496,7 @@ if ( empty( $_SESSION['STAFF_ID'] )
 					str_replace( '.utf8', '', $loc ); ?>
 
 				<a href="index.php?locale=<?php echo $loc; ?>" title="<?php echo AttrEscape( $language ); ?>">
-					<img src="locale/<?php echo $loc; ?>/flag.png" width="32" alt="<?php echo AttrEscape( $language ); ?>" />
+					<img src="<?php echo $LocalePath . '/' . $loc; ?>/flag.png" width="32" alt="<?php echo AttrEscape( $language ); ?>" />
 				</a>&nbsp;
 
 			<?php endforeach; ?>

@@ -55,6 +55,7 @@ Changes in 13.1
 - Fix rare SQL error when User MP was just deleted in GetStuList.fnc.php
 - SQL add working days to Main calendar in rosariosis.sql & rosariosis_mysql.sql
 - Security fix #412 Forbid password reset when accounts has no password in PasswordReset.php, thanks to @sasumm25
+- Use $LocalePath global variable instead of hardcoding "locale" in Inputs.php & index.php
 
 Changes in 13.0.4
 -----------------

@@ -286,6 +286,7 @@ function PasswordInput( $value, $name, $title = '', $extra = '', $div = true )
  * @uses ParseMLField() to get localized options
  *
  * @global $RosarioLocales Returns simple TextInput() if only 1 locale set
+ * @global $LocalePath     Path to language packs
  *
  * @param  string  $value Input value.
  * @param  string  $name  Input name.
@@ -297,7 +298,8 @@ function PasswordInput( $value, $name, $title = '', $extra = '', $div = true )
  */
 function MLTextInput( $value, $name, $title = '', $extra = '', $div = true )
 {
-	global $RosarioLocales;
+	global $RosarioLocales,
+		$LocalePath;
 
 	$value = is_array( $value ) ? $value[0] : $value;
 
@@ -336,7 +338,7 @@ function MLTextInput( $value, $name, $title = '', $extra = '', $div = true )
 				ucfirst( locale_get_display_language( $loc, $_SESSION['locale'] ) ) :
 				str_replace( '.utf8', '', $loc );
 
-			$return .= '<label><img src="locale/' . $loc . '/flag.png" class="button bigger" alt="' . AttrEscape( $language ) . '" title="' . AttrEscape( $language ) . '"> ';
+			$return .= '<label><img src="' . $LocalePath . '/' . $loc . '/flag.png" class="button bigger" alt="' . AttrEscape( $language ) . '" title="' . AttrEscape( $language ) . '"> ';
 
 			$return .= TextInput(
 				ParseMLField( $value, $loc ),
