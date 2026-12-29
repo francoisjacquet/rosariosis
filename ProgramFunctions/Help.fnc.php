@@ -117,8 +117,7 @@ function HelpLoad( $force = false )
 
 	global $RosarioModules,
 		$RosarioCoreModules,
-		$help,
-		$locale;
+		$help;
 
 	if ( $help_loaded
 		&& ! $force )
@@ -134,7 +133,7 @@ function HelpLoad( $force = false )
 	$help_english = 'Help_en.php';
 
 	// @deprecated since 3.9 use help text domain: help.po Gettext files.
-	$help_translated = 'Help_' . substr( $locale, 0, 2 ) . '.php';
+	$help_translated = 'Help_' . substr( $_SESSION['locale'], 0, 2 ) . '.php';
 
 	foreach ( $non_core_modules as $non_core_module )
 	{
