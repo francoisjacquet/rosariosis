@@ -149,7 +149,7 @@ if ( ! empty( $_REQUEST['h'] )
 		foreach ( (array) $staff_RET as $staff )
 		{
 			// Security fix #412 Match hash against last login + user password.
-			$plain_hash = $staff['LAST_LOGIN'] . $staff['PASSWORD'];
+			$plain_hash = strtotime( $staff['LAST_LOGIN'] ) . $staff['PASSWORD'];
 
 			if ( match_password( $_REQUEST['h'], $plain_hash ) )
 			{
@@ -174,7 +174,7 @@ if ( ! empty( $_REQUEST['h'] )
 		foreach ( (array) $student_RET as $student )
 		{
 			// Match hash against last login + user password.
-			$plain_hash = $student['LAST_LOGIN'] . $student['PASSWORD'];
+			$plain_hash = strtotime( $student['LAST_LOGIN'] ) . $student['PASSWORD'];
 
 			if ( match_password( $_REQUEST['h'], $plain_hash ) )
 			{
@@ -364,7 +364,7 @@ function _sendPasswordResetEmail( $user_id, $user_type, $email )
 		CAST(CURRENT_TIMESTAMP + INTERVAL " . ( $DatabaseType === 'mysql' ? '2 hour' : "'2 hour'" ) . " AS char(19)) AS LAST_LOGIN" );
 
 	// Generate hash from last login + user password.
-	$hash = encrypt_password( $last_login . $password );
+	$hash = encrypt_password( strtotime( $last_login ) . $password );
 
 	// Generate link.
 	$link = RosarioURL( 'script' ) . '?h=' . $hash;

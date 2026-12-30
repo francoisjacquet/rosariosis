@@ -56,6 +56,7 @@ Changes in 13.1
 - SQL add working days to Main calendar in rosariosis.sql & rosariosis_mysql.sql
 - Security fix #412 Forbid password reset when accounts has no password in PasswordReset.php, thanks to @sasumm25
 - Use $LocalePath global variable instead of hardcoding "locale" in Inputs.php & index.php
+- Use strtotime() to gain space, bcrypt hash are truncated at 72 chars in PasswordReset.php
 
 Changes in 13.0.4
 -----------------
