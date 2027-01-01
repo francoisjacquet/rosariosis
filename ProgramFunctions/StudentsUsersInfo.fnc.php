@@ -997,22 +997,32 @@ function _makeSchoolInput( $value, $column )
 {
 	global $THIS_RET;
 
-	static $schools;
+	static $schools,
+		$user_schools;
 
 	$id = ! empty( $THIS_RET['ID'] ) ? $THIS_RET['ID'] : 'new';
 
 	if ( ! isset( $schools )
 		|| ! is_array( $schools ) )
 	{
-		// SQL Limit schools to the ones the user is assigned to
-		$where_sql = User( 'SCHOOLS' ) ? " AND ID IN(" . trim( User( 'SCHOOLS' ), ',' ) . ")" : '';
-
 		$schools = DBGet( "SELECT ID,TITLE
 			FROM schools
-			WHERE SYEAR='" . UserSyear() . "'" . $where_sql, [], [ 'ID' ] );
+			WHERE SYEAR='" . UserSyear() . "'", [], [ 'ID' ] );
+
+		$user_schools = $schools;
+
+		if ( User( 'SCHOOLS' )
+			&& AllowEdit() )
+		{
+			// SQL Limit schools to the ones the user is assigned to
+			$user_schools = DBGet( "SELECT ID,TITLE
+				FROM schools
+				WHERE SYEAR='" . UserSyear() . "'
+				AND ID IN(" . trim( User( 'SCHOOLS' ), ',' ) . ")", [], [ 'ID' ] );
+		}
 	}
 
-	foreach ( (array) $schools as $sid => $school )
+	foreach ( (array) $user_schools as $sid => $school )
 	{
 		$options[ $sid ] = $school[1]['TITLE'];
 	}
