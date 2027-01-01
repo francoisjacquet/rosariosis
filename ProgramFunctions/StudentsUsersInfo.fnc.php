@@ -1004,9 +1004,12 @@ function _makeSchoolInput( $value, $column )
 	if ( ! isset( $schools )
 		|| ! is_array( $schools ) )
 	{
+		// SQL Limit schools to the ones the user is assigned to
+		$where_sql = User( 'SCHOOLS' ) ? " AND ID IN(" . trim( User( 'SCHOOLS' ), ',' ) . ")" : '';
+
 		$schools = DBGet( "SELECT ID,TITLE
 			FROM schools
-			WHERE SYEAR='" . UserSyear() . "'", [], [ 'ID' ] );
+			WHERE SYEAR='" . UserSyear() . "'" . $where_sql, [], [ 'ID' ] );
 	}
 
 	foreach ( (array) $schools as $sid => $school )

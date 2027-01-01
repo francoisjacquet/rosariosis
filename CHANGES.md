@@ -58,6 +58,7 @@ Changes in 13.1
 - Use $LocalePath global variable instead of hardcoding "locale" in Inputs.php & index.php
 - Use strtotime() to gain space, bcrypt hash are truncated at 72 chars in PasswordReset.php
 - Security fix #414 Cross-School Tenant Isolation Bypass in SaveEnrollment.fnc.php, thanks to @loegaire
+- SQL Limit schools to the ones the user is assigned, ref #414 to in StudentsUsersInfo.fnc.php
 
 Changes in 13.0.4
 -----------------
