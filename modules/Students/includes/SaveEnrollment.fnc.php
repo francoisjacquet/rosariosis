@@ -47,10 +47,20 @@ function SaveEnrollment()
 			}
 			elseif ( $columns['SCHOOL_ID'] != UserSchool() )
 			{
-				// @since 5.4 Update current school to enrollment school.
-				$_SESSION['UserSchool'] = DBGetOne( "SELECT ID FROM schools
+				$new_school = DBGetOne( "SELECT ID FROM schools
 					WHERE SYEAR='" . UserSyear() . "'
 					AND ID='" . (int) $columns['SCHOOL_ID'] . "'" );
+
+				if ( ! $new_school
+					|| ( User( 'SCHOOLS' )
+						&& mb_strpos( User( 'SCHOOLS' ), ',' . $new_school . ',' ) === false ) )
+				{
+					// Security fix #414 Cross-School Tenant Isolation Bypass
+					(new RosarioSIS\Functions\Hacking)->log();
+				}
+
+				// @since 5.4 Update current school to enrollment school.
+				$_SESSION['UserSchool'] = $new_school;
 			}
 
 			continue;

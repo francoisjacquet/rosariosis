@@ -57,6 +57,7 @@ Changes in 13.1
 - Security fix #412 Forbid password reset when accounts has no password in PasswordReset.php, thanks to @sasumm25
 - Use $LocalePath global variable instead of hardcoding "locale" in Inputs.php & index.php
 - Use strtotime() to gain space, bcrypt hash are truncated at 72 chars in PasswordReset.php
+- Security fix #414 Cross-School Tenant Isolation Bypass in SaveEnrollment.fnc.php, thanks to @loegaire
 
 Changes in 13.0.4
 -----------------
