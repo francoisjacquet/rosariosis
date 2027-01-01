@@ -141,8 +141,18 @@ function SaveEnrollment()
 
 			if ( $previous_enrollment_school_id != UserSchool() )
 			{
-				// @since 11.5 Update current school to enrollment school.
-				$_SESSION['UserSchool'] = $previous_enrollment_school_id;
+				$new_school = DBGetOne( "SELECT ID FROM schools
+					WHERE SYEAR='" . UserSyear() . "'
+					AND ID='" . (int) $previous_enrollment_school_id . "'" );
+
+				if ( $new_school
+					&& ( ! User( 'SCHOOLS' )
+						|| mb_strpos( User( 'SCHOOLS' ), ',' . $new_school . ',' ) !== false ) )
+				{
+					// Security fix #414 Cross-School Tenant Isolation Bypass
+					// @since 11.5 Update current school to enrollment school.
+					$_SESSION['UserSchool'] = $new_school;
+				}
 			}
 		}
 	}
